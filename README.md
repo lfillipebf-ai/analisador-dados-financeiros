@@ -65,7 +65,7 @@ Windows:
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 ```
 
 Linux/macOS:
@@ -81,7 +81,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Abrir o notebook
+### 4. Abrir o notebook
 
 Na raiz do projeto, execute:
 
@@ -91,7 +91,7 @@ jupyter notebook notebooks/analise_financeira.ipynb
 
 O notebook localiza o CSV tanto quando iniciado pela raiz quanto pela pasta `notebooks/`.
 
-### 4. Executar a análise
+### 5. Executar a análise
 
 ```bash
 python src/analise.py
@@ -106,11 +106,11 @@ A execução gera:
 - `output/evolucao_mensal.png` — comparação mensal entre receitas e despesas;
 - `output/saldo_mensal.png` — evolução do saldo ao longo dos meses.
 
-### 5. Consultar o banco e executar SQL
+### 6. Consultar o banco e executar SQL
 
 Depois de executar a análise, o banco SQLite estará em `output/financeiro.db`. Abra esse arquivo em uma ferramenta compatível com SQLite e execute individualmente as instruções de `sql/consultas.sql`.
 
-### 6. Executar os testes
+### 7. Executar os testes
 
 ```bash
 pytest -v
