@@ -11,6 +11,7 @@ from src.analise import (
     calcular_resumo_categorias,
     calcular_indicadores_detalhados,
     salvar_resumo_categorias,
+    salvar_indicadores_detalhados,
 )
 
 
@@ -408,3 +409,21 @@ def test_salvar_resumo_categorias_cria_csv(tmp_path):
     arquivo = tmp_path / "resumo_categorias.csv"
     assert arquivo.is_file()
     assert len(pd.read_csv(arquivo)) == 2
+
+
+
+def test_salvar_indicadores_detalhados_cria_csv(tmp_path):
+    indicadores = {
+        "quantidade_transacoes": 30,
+        "ticket_medio_geral": 716.12,
+        "categoria_com_maior_despesa": "Moradia",
+    }
+
+    salvar_indicadores_detalhados(indicadores, tmp_path)
+
+    arquivo = tmp_path / "indicadores_detalhados.csv"
+    assert arquivo.is_file()
+    resultado = pd.read_csv(arquivo).set_index("indicador")
+    assert resultado.loc["quantidade_transacoes", "valor"] == "30"
+    assert float(resultado.loc["ticket_medio_geral", "valor"]) == pytest.approx(716.12)
+    assert resultado.loc["categoria_com_maior_despesa", "valor"] == "Moradia"
