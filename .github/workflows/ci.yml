@@ -31,6 +31,15 @@ jobs:
       - name: Run tests
         run: pytest -q
 
+      - name: Execute notebook
+        run: >-
+          jupyter nbconvert
+          --to notebook
+          --execute notebooks/analise_financeira.ipynb
+          --output analise_financeira_executado.ipynb
+          --output-dir /tmp
+          --ExecutePreprocessor.timeout=120
+
       - name: Run analysis in a clean directory
         run: python src/analise.py --output-dir ./artifacts/analysis
 
