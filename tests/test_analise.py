@@ -263,3 +263,87 @@ def test_carregar_dados_rejeita_arquivo_sem_coluna_id(tmp_path):
 
     with pytest.raises(ValueError, match="Colunas obrigatórias ausentes"):
         carregar_dados(arquivo)
+
+
+
+def test_calcular_indicadores_preserva_centavos_exatos():
+    df = pd.DataFrame(
+        {
+            "tipo": ["Receita", "Despesa", "Despesa"],
+            "valor": [0.30, 0.10, 0.20],
+        }
+    )
+
+    receitas, despesas, saldo, taxa = calcular_indicadores(df)
+
+    assert receitas == 0.30
+    assert despesas == 0.30
+    assert saldo == 0.0
+    assert taxa == 0.0
+
+
+def test_carregar_dados_rejeita_mais_de_duas_casas_decimais(tmp_path):
+    arquivo = criar_csv(
+        tmp_path,
+        "id,data,categoria,tipo,descricao,valor,forma_pagamento\n"
+        "1,2026-01-03,Alimentação,Despesa,Compra,10.999,Pix\n",
+    )
+
+    with pytest.raises(ValueError, match="mais de duas casas decimais"):
+        carregar_dados(arquivo)
+
+
+def test_carregar_dados_cria_valor_em_centavos(tmp_path):
+    arquivo = criar_csv(
+        tmp_path,
+        "id,data,categoria,tipo,descricao,valor,forma_pagamento\n"
+        "1,2026-01-03,Alimentação,Despesa,Compra,10.10,Pix\n",
+    )
+
+    df = carregar_dados(arquivo)
+
+    assert df.loc[0, "valor_centavos"] == 1010
+    assert df.loc[0, "valor"] == 10.10
+
+
+def test_carregar_dados_rejeita_data_fora_do_formato_iso(tmp_path):
+    arquivo = criar_csv(
+        tmp_path,
+        "id,data,categoria,tipo,descricao,valor,forma_pagamento\n"
+        "1,03/01/2026,Alimentação,Despesa,Compra,10.00,Pix\n",
+    )
+
+    with pytest.raises(ValueError, match="AAAA-MM-DD"):
+        carregar_dados(arquivo)
+
+
+def test_salvar_sqlite_persiste_centavos_exatos(tmp_path):
+    df = pd.DataFrame(
+        {
+            "id": [1, 2],
+            "data": pd.to_datetime(["2026-01-03", "2026-01-04"]),
+            "categoria": ["Alimentação", "Salário"],
+            "tipo": ["Despesa", "Receita"],
+            "descricao": ["Compra", "Pagamento"],
+            "valor": [0.10, 0.20],
+            "forma_pagamento": ["Pix", "Transferência"],
+            "mes": ["2026-01", "2026-01"],
+        }
+    )
+    banco = tmp_path / "dados" / "financeiro.db"
+
+    salvar_sqlite(df, banco)
+
+    with sqlite3.connect(banco) as conexao:
+        total_centavos = conexao.execute(
+            "SELECT SUM(valor_centavos) FROM transacoes"
+        ).fetchone()[0]
+
+    assert total_centavos == 30
+
+
+def test_carregar_dados_informa_arquivo_inexistente(tmp_path):
+    arquivo = tmp_path / "nao-existe.csv"
+
+    with pytest.raises(FileNotFoundError, match="Arquivo de dados não encontrado"):
+        carregar_dados(arquivo)
