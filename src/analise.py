@@ -119,7 +119,7 @@ def carregar_dados(data_file: Path = DATA_FILE) -> pd.DataFrame:
 
         if not numero.is_finite() or numero != numero.to_integral_value():
             raise ValueError(
-                f"ID inválido na linha {linha}: informe um número inteiro."
+                f"A coluna 'id' deve conter apenas números inteiros válidos (linha {linha})."
             )
         if numero < 0 or numero > MAX_CENTAVOS:
             raise ValueError(
