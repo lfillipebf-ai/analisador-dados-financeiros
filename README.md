@@ -31,6 +31,10 @@ Praticar um fluxo de análise de dados com:
 
 ```text
 analisador-dados-financeiros/
+├── assets/
+│   ├── despesas_por_categoria.png
+│   ├── evolucao_mensal.png
+│   └── saldo_mensal.png
 ├── data/
 │   └── transacoes.csv
 ├── notebooks/
