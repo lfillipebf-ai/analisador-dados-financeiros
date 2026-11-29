@@ -1,3 +1,10 @@
+"""Pipeline de análise de transações financeiras fictícias.
+
+Os valores monetários são convertidos para centavos inteiros durante a
+validação. Isso evita erros de ponto flutuante nos cálculos financeiros.
+"""
+
+import argparse
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import sqlite3
@@ -22,10 +29,63 @@ COLUNAS_OBRIGATORIAS = {
     "forma_pagamento",
 }
 TIPOS_VALIDOS = {"Receita", "Despesa"}
+CENTAVO = Decimal("0.01")
+MAX_CENTAVOS = np.iinfo("int64").max
+
+
+def _converter_para_centavos(valor: object, linha: int) -> int:
+    """Converte um valor decimal em centavos inteiros sem arredondamento."""
+    try:
+        decimal = Decimal(str(valor).strip())
+    except (InvalidOperation, ValueError):
+        raise ValueError(
+            f"Valor monetário inválido na linha {linha}: {valor!r}."
+        ) from None
+
+    if not decimal.is_finite() or decimal < 0:
+        raise ValueError(
+            f"O valor monetário na linha {linha} deve ser finito e não negativo."
+        )
+
+    if decimal != decimal.quantize(CENTAVO):
+        raise ValueError(
+            f"O valor monetário na linha {linha} possui mais de duas casas decimais."
+        )
+
+    centavos = decimal * 100
+    if centavos > MAX_CENTAVOS:
+        raise ValueError(
+            f"O valor monetário na linha {linha} excede o limite permitido."
+        )
+    return int(centavos)
+
+
+def _obter_centavos(df: pd.DataFrame) -> pd.Series:
+    """Obtém centavos inteiros, inclusive para DataFrames criados em memória."""
+    if "valor_centavos" in df.columns:
+        centavos = pd.to_numeric(df["valor_centavos"], errors="coerce")
+        if centavos.isna().any() or (centavos < 0).any():
+            raise ValueError("A coluna 'valor_centavos' contém valores inválidos.")
+        if not np.equal(centavos, np.floor(centavos)).all():
+            raise ValueError("A coluna 'valor_centavos' deve conter inteiros.")
+        return centavos.astype("int64")
+
+    if "valor" not in df.columns:
+        raise ValueError("O DataFrame precisa conter a coluna 'valor'.")
+
+    valores = [
+        _converter_para_centavos(valor, indice + 1)
+        for indice, valor in enumerate(df["valor"])
+    ]
+    return pd.Series(valores, index=df.index, dtype="int64")
 
 
 def carregar_dados(data_file: Path = DATA_FILE) -> pd.DataFrame:
     """Carrega e valida as transações financeiras antes da análise."""
+    data_file = Path(data_file)
+    if not data_file.is_file():
+        raise FileNotFoundError(f"Arquivo de dados não encontrado: {data_file}")
+
     df = pd.read_csv(data_file, dtype="string")
 
     missing = COLUNAS_OBRIGATORIAS - set(df.columns)
@@ -39,7 +99,7 @@ def carregar_dados(data_file: Path = DATA_FILE) -> pd.DataFrame:
 
     campos_texto = ["categoria", "tipo", "descricao", "forma_pagamento"]
     for coluna in campos_texto:
-        df[coluna] = df[coluna].astype("string").str.strip()
+        df[coluna] = df[coluna].str.strip()
         invalidos = df[coluna].isna() | df[coluna].eq("")
         if invalidos.any():
             linhas = (df.index[invalidos] + 2).tolist()
@@ -49,21 +109,21 @@ def carregar_dados(data_file: Path = DATA_FILE) -> pd.DataFrame:
             )
 
     ids = []
-    for valor_id in df["id"]:
+    for linha, valor_id in enumerate(df["id"], start=2):
         try:
             numero = Decimal(str(valor_id).strip())
         except (InvalidOperation, ValueError):
             raise ValueError(
-                "A coluna 'id' deve conter apenas números inteiros válidos."
+                f"ID inválido na linha {linha}: informe um número inteiro."
             ) from None
 
         if not numero.is_finite() or numero != numero.to_integral_value():
             raise ValueError(
-                "A coluna 'id' deve conter apenas números inteiros válidos."
+                f"ID inválido na linha {linha}: informe um número inteiro."
             )
-        if numero < 0 or numero > Decimal(np.iinfo("int64").max):
+        if numero < 0 or numero > MAX_CENTAVOS:
             raise ValueError(
-                "Os IDs devem estar dentro do intervalo de inteiros permitido."
+                f"ID fora do intervalo permitido na linha {linha}."
             )
         ids.append(int(numero))
 
@@ -71,24 +131,25 @@ def carregar_dados(data_file: Path = DATA_FILE) -> pd.DataFrame:
         raise ValueError("A coluna 'id' não pode conter valores duplicados.")
     df["id"] = pd.Series(ids, index=df.index, dtype="int64")
 
-    datas = pd.to_datetime(df["data"], errors="coerce")
+    datas = pd.to_datetime(df["data"], format="%Y-%m-%d", errors="coerce")
     if datas.isna().any():
         linhas = (df.index[datas.isna()] + 2).tolist()
-        raise ValueError(f"Datas inválidas no CSV (linhas: {linhas}).")
+        raise ValueError(
+            f"Datas inválidas no CSV (linhas: {linhas}). "
+            "Use o formato AAAA-MM-DD."
+        )
     df["data"] = datas
-
-    valores = pd.to_numeric(df["valor"], errors="coerce")
-    invalidos = valores.isna() | ~np.isfinite(valores)
-    if invalidos.any():
-        linhas = (df.index[invalidos] + 2).tolist()
-        raise ValueError(f"Valores monetários inválidos no CSV (linhas: {linhas}).")
-    if (valores < 0).any():
-        raise ValueError("A coluna 'valor' não pode conter valores negativos.")
-    df["valor"] = valores.astype(float)
 
     tipos_invalidos = sorted(set(df["tipo"].unique()) - TIPOS_VALIDOS)
     if tipos_invalidos:
         raise ValueError(f"Tipos de transação inválidos: {tipos_invalidos}")
+
+    centavos = [
+        _converter_para_centavos(valor, linha)
+        for linha, valor in enumerate(df["valor"], start=2)
+    ]
+    df["valor_centavos"] = pd.Series(centavos, index=df.index, dtype="int64")
+    df["valor"] = df["valor_centavos"].astype("float64") / 100
 
     df["mes"] = df["data"].dt.to_period("M").astype(str)
     return df
@@ -96,20 +157,32 @@ def carregar_dados(data_file: Path = DATA_FILE) -> pd.DataFrame:
 
 def calcular_indicadores(df: pd.DataFrame) -> tuple[float, float, float, float]:
     """Calcula receitas, despesas, saldo e taxa de poupança."""
-    receitas = float(df.loc[df["tipo"] == "Receita", "valor"].sum())
-    despesas = float(df.loc[df["tipo"] == "Despesa", "valor"].sum())
-    saldo = receitas - despesas
-    taxa_poupanca = (saldo / receitas * 100) if receitas else 0.0
-    return receitas, despesas, saldo, float(taxa_poupanca)
+    centavos = _obter_centavos(df)
+    receitas_centavos = int(centavos[df["tipo"] == "Receita"].sum())
+    despesas_centavos = int(centavos[df["tipo"] == "Despesa"].sum())
+    saldo_centavos = receitas_centavos - despesas_centavos
+    taxa_poupanca = (
+        saldo_centavos / receitas_centavos * 100
+        if receitas_centavos
+        else 0.0
+    )
+    return (
+        receitas_centavos / 100,
+        despesas_centavos / 100,
+        saldo_centavos / 100,
+        float(taxa_poupanca),
+    )
 
 
 def calcular_resumo_mensal(df: pd.DataFrame) -> pd.DataFrame:
     """Calcula receitas, despesas, saldo e taxa de poupança por mês."""
+    dados = df[["mes", "tipo"]].copy()
+    dados["valor_centavos"] = _obter_centavos(df)
     mensal = (
-        df.pivot_table(
+        dados.pivot_table(
             index="mes",
             columns="tipo",
-            values="valor",
+            values="valor_centavos",
             aggfunc="sum",
             fill_value=0,
         )
@@ -117,22 +190,34 @@ def calcular_resumo_mensal(df: pd.DataFrame) -> pd.DataFrame:
         .sort_index()
     )
 
-    resumo = pd.DataFrame(index=mensal.index)
-    resumo["receitas"] = mensal["Receita"]
-    resumo["despesas"] = mensal["Despesa"]
-    resumo["saldo"] = resumo["receitas"] - resumo["despesas"]
-    resumo["taxa_poupanca"] = (
-        resumo["saldo"].div(resumo["receitas"].where(resumo["receitas"] != 0)) * 100
-    ).fillna(0.0)
-    resumo.index.name = "mes"
-    return resumo.reset_index()
+    receitas = mensal["Receita"].astype("int64")
+    despesas = mensal["Despesa"].astype("int64")
+    saldo = receitas - despesas
+    taxa = (saldo.div(receitas.where(receitas != 0)) * 100).fillna(0.0)
+
+    resumo = pd.DataFrame(
+        {
+            "mes": mensal.index,
+            "receitas": receitas.to_numpy() / 100,
+            "despesas": despesas.to_numpy() / 100,
+            "saldo": saldo.to_numpy() / 100,
+            "taxa_poupanca": taxa.to_numpy(),
+        }
+    )
+    return resumo
 
 
 def salvar_sqlite(df: pd.DataFrame, db_file: Path = DB_FILE) -> None:
-    """Salva as transações em um banco SQLite."""
+    """Persiste as transações no SQLite, incluindo o valor exato em centavos."""
+    db_file = Path(db_file)
     db_file.parent.mkdir(parents=True, exist_ok=True)
+    dados = df.copy()
+    dados["valor_centavos"] = _obter_centavos(df)
+    if pd.api.types.is_datetime64_any_dtype(dados["data"]):
+        dados["data"] = dados["data"].dt.strftime("%Y-%m-%d")
+
     with sqlite3.connect(db_file) as conn:
-        df.to_sql("transacoes", conn, if_exists="replace", index=False)
+        dados.to_sql("transacoes", conn, if_exists="replace", index=False)
 
 
 def formatar_reais(valor: float, _posicao: int) -> str:
@@ -142,11 +227,16 @@ def formatar_reais(valor: float, _posicao: int) -> str:
 
 def gerar_graficos(df: pd.DataFrame, output_dir: Path = OUTPUT_DIR) -> None:
     """Gera gráficos de despesas por categoria e evolução financeira mensal."""
+    output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     formatador = FuncFormatter(formatar_reais)
 
+    dados = df.copy()
+    dados["valor_centavos"] = _obter_centavos(df)
+    dados["valor"] = dados["valor_centavos"] / 100
+
     despesas = (
-        df[df["tipo"] == "Despesa"]
+        dados[dados["tipo"] == "Despesa"]
         .groupby("categoria")["valor"]
         .sum()
         .sort_values()
@@ -177,15 +267,11 @@ def gerar_graficos(df: pd.DataFrame, output_dir: Path = OUTPUT_DIR) -> None:
     ax.grid(axis="x", alpha=0.25)
     ax.set_axisbelow(True)
     fig.tight_layout()
-    fig.savefig(
-        output_dir / "despesas_por_categoria.png",
-        dpi=180,
-        bbox_inches="tight",
-    )
+    fig.savefig(output_dir / "despesas_por_categoria.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
     mensal = (
-        df.groupby(["mes", "tipo"])["valor"]
+        dados.groupby(["mes", "tipo"])["valor"]
         .sum()
         .unstack(fill_value=0)
         .reindex(columns=["Receita", "Despesa"], fill_value=0)
@@ -203,14 +289,10 @@ def gerar_graficos(df: pd.DataFrame, output_dir: Path = OUTPUT_DIR) -> None:
     ax.legend(title="Tipo", frameon=False)
     ax.tick_params(axis="x", rotation=0)
     fig.tight_layout()
-    fig.savefig(
-        output_dir / "evolucao_mensal.png",
-        dpi=180,
-        bbox_inches="tight",
-    )
+    fig.savefig(output_dir / "evolucao_mensal.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
-    resumo = calcular_resumo_mensal(df).set_index("mes")
+    resumo = calcular_resumo_mensal(dados).set_index("mes")
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.plot(resumo.index, resumo["saldo"], marker="o", linewidth=2)
     ax.axhline(0, linewidth=1, alpha=0.6)
@@ -221,11 +303,7 @@ def gerar_graficos(df: pd.DataFrame, output_dir: Path = OUTPUT_DIR) -> None:
     ax.grid(axis="y", alpha=0.25)
     ax.tick_params(axis="x", rotation=0)
     fig.tight_layout()
-    fig.savefig(
-        output_dir / "saldo_mensal.png",
-        dpi=180,
-        bbox_inches="tight",
-    )
+    fig.savefig(output_dir / "saldo_mensal.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -236,7 +314,8 @@ def salvar_resumo(
     taxa: float,
     output_dir: Path = OUTPUT_DIR,
 ) -> None:
-    """Salva os principais indicadores gerais em CSV."""
+    """Exporta os indicadores gerais para CSV."""
+    output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     resumo = pd.DataFrame(
         {
@@ -249,7 +328,7 @@ def salvar_resumo(
             "valor": [receitas, despesas, saldo, taxa],
         }
     )
-    resumo.to_csv(output_dir / "resumo.csv", index=False)
+    resumo.to_csv(output_dir / "resumo.csv", index=False, float_format="%.2f")
 
 
 def salvar_resumo_mensal(
@@ -257,26 +336,67 @@ def salvar_resumo_mensal(
     output_dir: Path = OUTPUT_DIR,
 ) -> None:
     """Exporta os indicadores financeiros agrupados por mês."""
+    output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    resumo_mensal.to_csv(output_dir / "resumo_mensal.csv", index=False)
+    resumo_mensal.to_csv(
+        output_dir / "resumo_mensal.csv",
+        index=False,
+        float_format="%.2f",
+    )
 
 
-def main() -> None:
-    df = carregar_dados()
+def executar_analise(data_file: Path = DATA_FILE, output_dir: Path = OUTPUT_DIR) -> dict:
+    """Executa o fluxo completo e retorna os principais resultados."""
+    output_dir = Path(output_dir)
+    df = carregar_dados(data_file)
     receitas, despesas, saldo, taxa = calcular_indicadores(df)
     resumo_mensal = calcular_resumo_mensal(df)
 
-    salvar_sqlite(df)
-    gerar_graficos(df)
-    salvar_resumo(receitas, despesas, saldo, taxa)
-    salvar_resumo_mensal(resumo_mensal)
+    salvar_sqlite(df, output_dir / "financeiro.db")
+    gerar_graficos(df, output_dir)
+    salvar_resumo(receitas, despesas, saldo, taxa, output_dir)
+    salvar_resumo_mensal(resumo_mensal, output_dir)
+
+    return {
+        "quantidade_transacoes": len(df),
+        "receitas": receitas,
+        "despesas": despesas,
+        "saldo": saldo,
+        "taxa_poupanca": taxa,
+        "meses_analisados": len(resumo_mensal),
+        "diretorio_saida": output_dir,
+    }
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Ponto de entrada da aplicação de linha de comando."""
+    parser = argparse.ArgumentParser(
+        description="Analisa transações financeiras fictícias em CSV."
+    )
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=DATA_FILE,
+        help="Caminho do CSV de transações (padrão: data/transacoes.csv).",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=OUTPUT_DIR,
+        help="Diretório para salvar banco, relatórios e gráficos.",
+    )
+    args = parser.parse_args(argv)
+
+    resultado = executar_analise(args.input, args.output_dir)
 
     print("=== RESUMO FINANCEIRO ===")
-    print(f"Receitas: R$ {receitas:,.2f}")
-    print(f"Despesas: R$ {despesas:,.2f}")
-    print(f"Saldo: R$ {saldo:,.2f}")
-    print(f"Taxa de poupança: {taxa:.2f}%")
-    print(f"\nArquivos gerados em: {OUTPUT_DIR}")
+    print(f"Transações analisadas: {resultado['quantidade_transacoes']}")
+    print(f"Receitas: R$ {resultado['receitas']:,.2f}")
+    print(f"Despesas: R$ {resultado['despesas']:,.2f}")
+    print(f"Saldo: R$ {resultado['saldo']:,.2f}")
+    print(f"Taxa de poupança: {resultado['taxa_poupanca']:.2f}%")
+    print(f"Meses analisados: {resultado['meses_analisados']}")
+    print(f"Arquivos gerados em: {resultado['diretorio_saida']}")
 
 
 if __name__ == "__main__":
