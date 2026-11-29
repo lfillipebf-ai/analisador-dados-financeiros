@@ -8,6 +8,9 @@ from src.analise import (
     calcular_resumo_mensal,
     gerar_graficos,
     salvar_sqlite,
+    calcular_resumo_categorias,
+    calcular_indicadores_detalhados,
+    salvar_resumo_categorias,
 )
 
 
@@ -347,3 +350,61 @@ def test_carregar_dados_informa_arquivo_inexistente(tmp_path):
 
     with pytest.raises(FileNotFoundError, match="Arquivo de dados não encontrado"):
         carregar_dados(arquivo)
+
+
+
+def test_calcular_resumo_categorias_calcula_participacao_por_tipo():
+    df = pd.DataFrame(
+        {
+            "tipo": ["Receita", "Receita", "Despesa", "Despesa", "Despesa"],
+            "categoria": ["Salário", "Freelance", "Moradia", "Alimentação", "Moradia"],
+            "valor": [1000.00, 500.00, 400.00, 100.00, 200.00],
+        }
+    )
+
+    resumo = calcular_resumo_categorias(df)
+    despesas = resumo[resumo["tipo"] == "Despesa"].set_index("categoria")
+
+    assert despesas.loc["Moradia", "quantidade_transacoes"] == 2
+    assert despesas.loc["Moradia", "total"] == 600.00
+    assert despesas.loc["Moradia", "valor_medio"] == 300.00
+    assert despesas.loc["Moradia", "participacao_percentual"] == pytest.approx(600 / 700 * 100)
+    assert resumo[resumo["tipo"] == "Receita"]["participacao_percentual"].sum() == pytest.approx(100.0)
+    assert despesas["participacao_percentual"].sum() == pytest.approx(100.0)
+
+
+def test_calcular_indicadores_detalhados():
+    df = pd.DataFrame(
+        {
+            "tipo": ["Receita", "Despesa", "Despesa"],
+            "categoria": ["Salário", "Moradia", "Alimentação"],
+            "valor": [1000.00, 400.00, 100.00],
+        }
+    )
+
+    indicadores = calcular_indicadores_detalhados(df)
+
+    assert indicadores["quantidade_transacoes"] == 3
+    assert indicadores["quantidade_categorias"] == 3
+    assert indicadores["ticket_medio_geral"] == 500.00
+    assert indicadores["ticket_medio_despesas"] == 250.00
+    assert indicadores["maior_despesa"] == 400.00
+    assert indicadores["maior_receita"] == 1000.00
+    assert indicadores["categoria_com_maior_despesa"] == "Moradia"
+
+
+def test_salvar_resumo_categorias_cria_csv(tmp_path):
+    df = pd.DataFrame(
+        {
+            "tipo": ["Despesa", "Despesa"],
+            "categoria": ["Moradia", "Alimentação"],
+            "valor": [400.00, 100.00],
+        }
+    )
+
+    resumo = calcular_resumo_categorias(df)
+    salvar_resumo_categorias(resumo, tmp_path)
+
+    arquivo = tmp_path / "resumo_categorias.csv"
+    assert arquivo.is_file()
+    assert len(pd.read_csv(arquivo)) == 2
