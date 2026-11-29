@@ -145,7 +145,7 @@ Esses valores são reproduzíveis a partir do arquivo de dados do repositório e
 
 ## Visualizações
 
-Os gráficos abaixo são gerados por `src/analise.py` a partir dos dados fictícios do repositório.
+Os gráficos abaixo são exemplos gerados por `src/analise.py` a partir dos dados fictícios do repositório. As imagens ficam em `assets/` porque a pasta `output/` não é versionada.
 
 ### Despesas por categoria
 
