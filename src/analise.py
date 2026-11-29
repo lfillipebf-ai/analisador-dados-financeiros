@@ -42,10 +42,10 @@ def _converter_para_centavos(valor: object, linha: int) -> int:
             f"Valor monetário inválido na linha {linha}: {valor!r}."
         ) from None
 
-    if not decimal.is_finite() or decimal < 0:
-        raise ValueError(
-            f"O valor monetário na linha {linha} deve ser finito e não negativo."
-        )
+    if not decimal.is_finite():
+        raise ValueError(f"Valores monetários inválidos na linha {linha}.")
+    if decimal < 0:
+        raise ValueError("A coluna 'valor' não pode conter valores negativos.")
 
     if decimal != decimal.quantize(CENTAVO):
         raise ValueError(
@@ -114,7 +114,7 @@ def carregar_dados(data_file: Path = DATA_FILE) -> pd.DataFrame:
             numero = Decimal(str(valor_id).strip())
         except (InvalidOperation, ValueError):
             raise ValueError(
-                f"ID inválido na linha {linha}: informe um número inteiro."
+                f"A coluna 'id' deve conter apenas números inteiros válidos (linha {linha})."
             ) from None
 
         if not numero.is_finite() or numero != numero.to_integral_value():
@@ -123,7 +123,7 @@ def carregar_dados(data_file: Path = DATA_FILE) -> pd.DataFrame:
             )
         if numero < 0 or numero > MAX_CENTAVOS:
             raise ValueError(
-                f"ID fora do intervalo permitido na linha {linha}."
+                f"Os IDs devem estar dentro do intervalo de inteiros permitido (linha {linha})."
             )
         ids.append(int(numero))
 
