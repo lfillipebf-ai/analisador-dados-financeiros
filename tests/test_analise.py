@@ -424,6 +424,6 @@ def test_salvar_indicadores_detalhados_cria_csv(tmp_path):
     arquivo = tmp_path / "indicadores_detalhados.csv"
     assert arquivo.is_file()
     resultado = pd.read_csv(arquivo).set_index("indicador")
-    assert resultado.loc["quantidade_transacoes", "valor"] == 30
-    assert resultado.loc["ticket_medio_geral", "valor"] == pytest.approx(716.12)
+    assert resultado.loc["quantidade_transacoes", "valor"] == "30"
+    assert float(resultado.loc["ticket_medio_geral", "valor"]) == pytest.approx(716.12)
     assert resultado.loc["categoria_com_maior_despesa", "valor"] == "Moradia"
