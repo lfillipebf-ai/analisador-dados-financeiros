@@ -17,7 +17,8 @@ O objetivo é demonstrar um fluxo completo de análise de dados: entrada, valida
 - Indicadores complementares: ticket médio geral e de despesas, maiores movimentações e categoria de maior despesa.
 - Persistência dos dados em SQLite.
 - 13 consultas SQL com agregações, CTEs e funções de janela.
-- Geração de três gráficos com Matplotlib.
+- Geração de três gráficos com Matplotlib, incluindo rótulos de valores para facilitar a leitura.
+- Exportação dos indicadores complementares em relatório CSV próprio.
 - Exportação de relatórios em CSV.
 - Testes automatizados com Pytest.
 - Integração contínua com GitHub Actions.
@@ -57,7 +58,8 @@ analisador-dados-financeiros/
 │   └── analise.py
 ├── tests/
 │   ├── test_analise.py
-│   └── test_consultas_sql.py
+│   ├── test_consultas_sql.py
+│   └── test_notebook.py
 ├── .gitignore
 ├── README.md
 └── requirements.txt
@@ -133,6 +135,7 @@ Os testes verificam cálculos gerais, mensais e por categoria, indicadores compl
 | `resumo.csv` | Indicadores financeiros gerais |
 | `resumo_mensal.csv` | Indicadores agrupados por mês |
 | `resumo_categorias.csv` | Quantidade, total, média e participação por categoria e tipo |
+| `indicadores_detalhados.csv` | Indicadores complementares, como tickets médios e maiores movimentações |
 | `despesas_por_categoria.png` | Distribuição das despesas por categoria |
 | `evolucao_mensal.png` | Comparação entre receitas e despesas mensais |
 | `saldo_mensal.png` | Evolução do saldo mensal |
