@@ -339,6 +339,13 @@ def gerar_graficos(df: pd.DataFrame, output_dir: Path = OUTPUT_DIR) -> None:
 
     fig, ax = plt.subplots(figsize=(10, 6))
     mensal.plot(kind="bar", ax=ax, width=0.75)
+    for container in ax.containers:
+        ax.bar_label(
+            container,
+            labels=[formatar_reais(float(valor), 0) for valor in container.datavalues],
+            padding=3,
+            fontsize=8,
+        )
     ax.set_title("Receitas x despesas por mês", loc="left", fontsize=15, pad=14)
     ax.set_xlabel("Mês")
     ax.set_ylabel("Valor (R$)")
@@ -354,6 +361,15 @@ def gerar_graficos(df: pd.DataFrame, output_dir: Path = OUTPUT_DIR) -> None:
     resumo = calcular_resumo_mensal(dados).set_index("mes")
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.plot(resumo.index, resumo["saldo"], marker="o", linewidth=2)
+    for mes, valor in resumo["saldo"].items():
+        ax.annotate(
+            formatar_reais(float(valor), 0),
+            (mes, valor),
+            textcoords="offset points",
+            xytext=(0, 9),
+            ha="center",
+            fontsize=8,
+        )
     ax.axhline(0, linewidth=1, alpha=0.6)
     ax.set_title("Evolução do saldo mensal", loc="left", fontsize=15, pad=14)
     ax.set_xlabel("Mês")
@@ -419,6 +435,24 @@ def salvar_resumo_categorias(
     )
 
 
+
+def salvar_indicadores_detalhados(
+    indicadores: dict,
+    output_dir: Path = OUTPUT_DIR,
+) -> None:
+    """Exporta os indicadores complementares para um relatório CSV."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    resumo = pd.DataFrame(
+        [{"indicador": nome, "valor": valor} for nome, valor in indicadores.items()]
+    )
+    resumo.to_csv(
+        output_dir / "indicadores_detalhados.csv",
+        index=False,
+        float_format="%.2f",
+    )
+
+
 def executar_analise(data_file: Path = DATA_FILE, output_dir: Path = OUTPUT_DIR) -> dict:
     """Executa o fluxo completo e retorna os principais resultados."""
     output_dir = Path(output_dir)
@@ -433,6 +467,7 @@ def executar_analise(data_file: Path = DATA_FILE, output_dir: Path = OUTPUT_DIR)
     salvar_resumo(receitas, despesas, saldo, taxa, output_dir)
     salvar_resumo_mensal(resumo_mensal, output_dir)
     salvar_resumo_categorias(resumo_categorias, output_dir)
+    salvar_indicadores_detalhados(indicadores_detalhados, output_dir)
 
     return {
         "quantidade_transacoes": len(df),
@@ -474,6 +509,9 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Saldo: R$ {resultado['saldo']:,.2f}")
     print(f"Taxa de poupança: {resultado['taxa_poupanca']:.2f}%")
     print(f"Meses analisados: {resultado['meses_analisados']}")
+    print("Indicadores complementares:")
+    for nome, valor in resultado["indicadores_detalhados"].items():
+        print(f"  {nome.replace('_', ' ').capitalize()}: {valor}")
     print(f"Arquivos gerados em: {resultado['diretorio_saida']}")
 
 
