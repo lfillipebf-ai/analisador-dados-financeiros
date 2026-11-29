@@ -220,8 +220,9 @@ O GitHub Actions executa automaticamente:
 1. Instalação das dependências em Python 3.11.
 2. Compilação dos módulos e testes.
 3. Execução da suíte de testes.
-4. Execução completa da análise em um diretório limpo.
-5. Publicação dos relatórios gerados como artefato da execução.
+4. Execução de todas as células do notebook para verificar seu funcionamento.
+5. Execução completa da análise em um diretório limpo.
+6. Publicação dos relatórios gerados como artefato da execução.
 
 ## Autor
 
