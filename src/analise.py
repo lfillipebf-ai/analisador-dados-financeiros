@@ -207,6 +207,65 @@ def calcular_resumo_mensal(df: pd.DataFrame) -> pd.DataFrame:
     return resumo
 
 
+
+def calcular_resumo_categorias(df: pd.DataFrame) -> pd.DataFrame:
+    """Resume quantidade, total, média e participação por tipo e categoria."""
+    dados = df[["tipo", "categoria"]].copy()
+    dados["valor_centavos"] = _obter_centavos(df)
+    resumo = (
+        dados.groupby(["tipo", "categoria"], as_index=False)
+        .agg(
+            quantidade_transacoes=("valor_centavos", "size"),
+            total_centavos=("valor_centavos", "sum"),
+            media_centavos=("valor_centavos", "mean"),
+        )
+    )
+    totais_por_tipo = resumo.groupby("tipo")["total_centavos"].transform("sum")
+    resumo["participacao_percentual"] = (
+        resumo["total_centavos"].div(totais_por_tipo.where(totais_por_tipo != 0)) * 100
+    ).fillna(0.0)
+    resumo["total"] = resumo["total_centavos"] / 100
+    resumo["valor_medio"] = resumo["media_centavos"] / 100
+    return (
+        resumo[
+            [
+                "tipo",
+                "categoria",
+                "quantidade_transacoes",
+                "total",
+                "valor_medio",
+                "participacao_percentual",
+            ]
+        ]
+        .sort_values(["tipo", "total"], ascending=[True, False])
+        .reset_index(drop=True)
+    )
+
+
+def calcular_indicadores_detalhados(df: pd.DataFrame) -> dict:
+    """Calcula indicadores complementares para enriquecer o relatório geral."""
+    centavos = _obter_centavos(df)
+    despesas = centavos[df["tipo"] == "Despesa"]
+    receitas = centavos[df["tipo"] == "Receita"]
+    resumo_categorias = calcular_resumo_categorias(df)
+    categorias_despesas = resumo_categorias[
+        resumo_categorias["tipo"] == "Despesa"
+    ]
+    return {
+        "quantidade_transacoes": len(df),
+        "quantidade_categorias": int(df["categoria"].nunique()),
+        "ticket_medio_geral": float(centavos.mean() / 100) if len(centavos) else 0.0,
+        "ticket_medio_despesas": float(despesas.mean() / 100) if len(despesas) else 0.0,
+        "maior_despesa": float(despesas.max() / 100) if len(despesas) else 0.0,
+        "maior_receita": float(receitas.max() / 100) if len(receitas) else 0.0,
+        "categoria_com_maior_despesa": (
+            str(categorias_despesas.iloc[0]["categoria"])
+            if not categorias_despesas.empty
+            else "Nenhuma"
+        ),
+    }
+
+
 def salvar_sqlite(df: pd.DataFrame, db_file: Path = DB_FILE) -> None:
     """Persiste as transações no SQLite, incluindo o valor exato em centavos."""
     db_file = Path(db_file)
@@ -345,17 +404,35 @@ def salvar_resumo_mensal(
     )
 
 
+
+def salvar_resumo_categorias(
+    resumo_categorias: pd.DataFrame,
+    output_dir: Path = OUTPUT_DIR,
+) -> None:
+    """Exporta os indicadores agrupados por tipo e categoria."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    resumo_categorias.to_csv(
+        output_dir / "resumo_categorias.csv",
+        index=False,
+        float_format="%.2f",
+    )
+
+
 def executar_analise(data_file: Path = DATA_FILE, output_dir: Path = OUTPUT_DIR) -> dict:
     """Executa o fluxo completo e retorna os principais resultados."""
     output_dir = Path(output_dir)
     df = carregar_dados(data_file)
     receitas, despesas, saldo, taxa = calcular_indicadores(df)
     resumo_mensal = calcular_resumo_mensal(df)
+    resumo_categorias = calcular_resumo_categorias(df)
+    indicadores_detalhados = calcular_indicadores_detalhados(df)
 
     salvar_sqlite(df, output_dir / "financeiro.db")
     gerar_graficos(df, output_dir)
     salvar_resumo(receitas, despesas, saldo, taxa, output_dir)
     salvar_resumo_mensal(resumo_mensal, output_dir)
+    salvar_resumo_categorias(resumo_categorias, output_dir)
 
     return {
         "quantidade_transacoes": len(df),
@@ -364,6 +441,7 @@ def executar_analise(data_file: Path = DATA_FILE, output_dir: Path = OUTPUT_DIR)
         "saldo": saldo,
         "taxa_poupanca": taxa,
         "meses_analisados": len(resumo_mensal),
+        "indicadores_detalhados": indicadores_detalhados,
         "diretorio_saida": output_dir,
     }
 

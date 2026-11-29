@@ -13,8 +13,10 @@ O objetivo é demonstrar um fluxo completo de análise de dados: entrada, valida
 - Conversão de valores monetários para centavos inteiros, evitando imprecisão de ponto flutuante nos cálculos.
 - Cálculo de receitas, despesas, saldo e taxa de poupança.
 - Resumo mensal dos indicadores.
+- Análise por categoria com quantidade, valor total, média e participação percentual por tipo.
+- Indicadores complementares: ticket médio geral e de despesas, maiores movimentações e categoria de maior despesa.
 - Persistência dos dados em SQLite.
-- 12 consultas SQL com agregações, CTEs e funções de janela.
+- 13 consultas SQL com agregações, CTEs e funções de janela.
 - Geração de três gráficos com Matplotlib.
 - Exportação de relatórios em CSV.
 - Testes automatizados com Pytest.
@@ -121,7 +123,7 @@ python src/analise.py --help
 pytest -v
 ```
 
-Os testes verificam cálculos gerais e mensais, validações de entrada, precisão monetária, persistência SQLite, geração dos gráficos e execução das consultas SQL.
+Os testes verificam cálculos gerais, mensais e por categoria, indicadores complementares, validações de entrada, precisão monetária, persistência SQLite, geração dos gráficos e execução das consultas SQL.
 
 ## Arquivos gerados
 
@@ -130,6 +132,7 @@ Os testes verificam cálculos gerais e mensais, validações de entrada, precis�
 | `financeiro.db` | Banco SQLite com as transações e valores em centavos |
 | `resumo.csv` | Indicadores financeiros gerais |
 | `resumo_mensal.csv` | Indicadores agrupados por mês |
+| `resumo_categorias.csv` | Quantidade, total, média e participação por categoria e tipo |
 | `despesas_por_categoria.png` | Distribuição das despesas por categoria |
 | `evolucao_mensal.png` | Comparação entre receitas e despesas mensais |
 | `saldo_mensal.png` | Evolução do saldo mensal |
@@ -173,7 +176,7 @@ Os gráficos abaixo são exemplos gerados pelo pipeline:
 
 ## Consultas SQL
 
-O arquivo `sql/consultas.sql` contém 12 consultas para SQLite:
+O arquivo `sql/consultas.sql` contém 13 consultas para SQLite:
 
 1. Total de receitas.
 2. Total de despesas.
@@ -187,6 +190,7 @@ O arquivo `sql/consultas.sql` contém 12 consultas para SQLite:
 10. Variação das despesas em relação ao mês anterior.
 11. Quantidade de transações e valor médio por categoria.
 12. Histórico completo de transações.
+13. Análise por tipo e categoria, com quantidade, valor médio e participação percentual.
 
 As consultas usam `GROUP BY`, agregações, CTEs (`WITH`), `NULLIF`, `LAG` e funções de janela. Elas devem ser executadas no banco `output/financeiro.db`, criado pelo pipeline, pois ele contém a coluna `valor_centavos`.
 

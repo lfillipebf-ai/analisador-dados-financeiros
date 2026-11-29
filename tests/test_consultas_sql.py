@@ -30,7 +30,7 @@ def test_consultas_sql_executam_e_retornam_resultados_esperados():
                     resultados.append(cursor.fetchall())
                 consulta_atual = ""
 
-        assert len(resultados) == 12
+        assert len(resultados) == 13
         assert not consulta_atual.strip()
 
         assert resultados[0][0][0] == pytest.approx(14900.00)
@@ -48,3 +48,7 @@ def test_consultas_sql_executam_e_retornam_resultados_esperados():
         assert len(resultados[7]) == 5
         assert len(resultados[9]) == 3
         assert len(resultados[11]) == 30
+        assert len(resultados[12]) == 7
+        for tipo in {linha[0] for linha in resultados[12]}:
+            participacao = sum(linha[5] for linha in resultados[12] if linha[0] == tipo)
+            assert participacao == pytest.approx(100.0)

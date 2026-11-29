@@ -144,3 +144,28 @@ SELECT
     forma_pagamento
 FROM transacoes
 ORDER BY date(data), id;
+
+
+-- 13. Análise por tipo e categoria: quantidade, total, média e participação
+WITH totais AS (
+    SELECT
+        tipo,
+        categoria,
+        COUNT(*) AS quantidade_transacoes,
+        SUM(valor_centavos) AS total_centavos
+    FROM transacoes
+    GROUP BY tipo, categoria
+)
+SELECT
+    tipo,
+    categoria,
+    quantidade_transacoes,
+    ROUND(total_centavos / 100.0, 2) AS total,
+    ROUND(total_centavos / 100.0 / quantidade_transacoes, 2) AS valor_medio,
+    ROUND(
+        total_centavos * 100.0
+        / NULLIF(SUM(total_centavos) OVER (PARTITION BY tipo), 0),
+        2
+    ) AS participacao_percentual
+FROM totais
+ORDER BY tipo, total_centavos DESC;
