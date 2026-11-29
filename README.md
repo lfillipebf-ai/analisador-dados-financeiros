@@ -139,6 +139,22 @@ Resumo mensal:
 
 Esses valores são reproduzíveis a partir do arquivo de dados do repositório e não representam movimentações financeiras reais.
 
+## Visualizações
+
+Os gráficos abaixo são gerados por `src/analise.py` a partir dos dados fictícios do repositório.
+
+### Despesas por categoria
+
+![Gráfico de despesas por categoria](assets/despesas_por_categoria.png)
+
+### Receitas x despesas por mês
+
+![Gráfico de receitas e despesas por mês](assets/evolucao_mensal.png)
+
+### Evolução do saldo mensal
+
+![Gráfico da evolução do saldo mensal](assets/saldo_mensal.png)
+
 ## Consultas SQL
 
 O arquivo `sql/consultas.sql` reúne 12 consultas para SQLite:
