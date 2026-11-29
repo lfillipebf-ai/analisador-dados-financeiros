@@ -16,7 +16,7 @@ O objetivo é demonstrar um fluxo completo de análise de dados: entrada, valida
 - Análise por categoria com quantidade, valor total, média e participação percentual por tipo.
 - Indicadores complementares: ticket médio geral e de despesas, maiores movimentações e categoria de maior despesa.
 - Persistência dos dados em SQLite.
-- 12 consultas SQL com agregações, CTEs e funções de janela.
+- 13 consultas SQL com agregações, CTEs e funções de janela.
 - Geração de três gráficos com Matplotlib.
 - Exportação de relatórios em CSV.
 - Testes automatizados com Pytest.
