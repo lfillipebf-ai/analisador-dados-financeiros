@@ -301,8 +301,8 @@ def test_carregar_dados_rejeita_mais_de_duas_casas_decimais(tmp_path):
 def test_carregar_dados_rejeita_valor_acima_do_limite_de_centavos(tmp_path):
     arquivo = criar_csv(
         tmp_path,
-        "id,data,categoria,tipo,descricao,valor,forma_pagamento\\n"
-        "1,2026-01-03,Alimentação,Despesa,Compra,999999999999999999999999999999999999999.00,Pix\\n",
+        "id,data,categoria,tipo,descricao,valor,forma_pagamento\n"
+        "1,2026-01-03,Alimentação,Despesa,Compra,999999999999999999999999999999999999999.00,Pix\n",
     )
 
     with pytest.raises(ValueError, match="excede o limite permitido"):
