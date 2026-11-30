@@ -297,6 +297,28 @@ def test_carregar_dados_rejeita_mais_de_duas_casas_decimais(tmp_path):
         carregar_dados(arquivo)
 
 
+
+def test_carregar_dados_rejeita_valor_acima_do_limite_de_centavos(tmp_path):
+    arquivo = criar_csv(
+        tmp_path,
+        "id,data,categoria,tipo,descricao,valor,forma_pagamento\n"
+        "1,2026-01-03,Alimentação,Despesa,Compra,999999999999999999999999999999999999999.00,Pix\n",
+    )
+
+    with pytest.raises(ValueError, match="excede o limite permitido"):
+        carregar_dados(arquivo)
+
+
+@pytest.mark.parametrize(
+    "valor",
+    [-1, 1.5, float("inf"), 9223372036854775808, "valor-invalido"],
+)
+def test_calcular_indicadores_rejeita_centavos_invalidos(valor):
+    df = pd.DataFrame({"tipo": ["Receita"], "valor_centavos": [valor]})
+
+    with pytest.raises(ValueError, match="valor_centavos"):
+        calcular_indicadores(df)
+
 def test_carregar_dados_cria_valor_em_centavos(tmp_path):
     arquivo = criar_csv(
         tmp_path,

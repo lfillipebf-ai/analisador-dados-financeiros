@@ -47,28 +47,46 @@ def _converter_para_centavos(valor: object, linha: int) -> int:
     if decimal < 0:
         raise ValueError("A coluna 'valor' não pode conter valores negativos.")
 
+    limite = Decimal(int(MAX_CENTAVOS)) / Decimal(100)
+    if decimal > limite:
+        raise ValueError(
+            f"O valor monetário na linha {linha} excede o limite permitido."
+        )
+
     if decimal != decimal.quantize(CENTAVO):
         raise ValueError(
             f"O valor monetário na linha {linha} possui mais de duas casas decimais."
         )
 
-    centavos = decimal * 100
-    if centavos > MAX_CENTAVOS:
-        raise ValueError(
-            f"O valor monetário na linha {linha} excede o limite permitido."
-        )
-    return int(centavos)
+    return int(decimal * 100)
 
 
 def _obter_centavos(df: pd.DataFrame) -> pd.Series:
     """Obtém centavos inteiros, inclusive para DataFrames criados em memória."""
     if "valor_centavos" in df.columns:
-        centavos = pd.to_numeric(df["valor_centavos"], errors="coerce")
-        if centavos.isna().any() or (centavos < 0).any():
-            raise ValueError("A coluna 'valor_centavos' contém valores inválidos.")
-        if not np.equal(centavos, np.floor(centavos)).all():
-            raise ValueError("A coluna 'valor_centavos' deve conter inteiros.")
-        return centavos.astype("int64")
+        valores = []
+        limite = Decimal(int(MAX_CENTAVOS))
+        for valor in df["valor_centavos"]:
+            try:
+                decimal = Decimal(str(valor).strip())
+            except (InvalidOperation, TypeError, ValueError):
+                raise ValueError(
+                    "A coluna 'valor_centavos' contém valores inválidos."
+                ) from None
+
+            if (
+                not decimal.is_finite()
+                or decimal != decimal.to_integral_value()
+                or decimal < 0
+                or decimal > limite
+            ):
+                raise ValueError(
+                    "A coluna 'valor_centavos' deve conter inteiros não negativos "
+                    "dentro do limite de 64 bits."
+                )
+            valores.append(int(decimal))
+
+        return pd.Series(valores, index=df.index, dtype="int64")
 
     if "valor" not in df.columns:
         raise ValueError("O DataFrame precisa conter a coluna 'valor'.")
