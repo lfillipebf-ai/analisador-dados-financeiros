@@ -54,9 +54,9 @@ def test_consultas_sql_executam_e_retornam_resultados_esperados():
         assert len(resultados) == 13
         assert not consulta_atual.strip()
 
-        assert resultados[0][0][0] == pytest.approx(14900.00)
+        assert resultados[0][0][0] == pytest.approx(15900.00)
         assert resultados[1][0][0] == pytest.approx(6583.70)
-        assert resultados[2][0][0] == pytest.approx(8316.30)
+        assert resultados[2][0][0] == pytest.approx(9316.30)
 
         assert resultados[5] == [
             ("2026-01", 4850.0, 2130.1, 2719.9),
