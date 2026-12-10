@@ -319,6 +319,30 @@ def test_calcular_indicadores_rejeita_centavos_invalidos(valor):
     with pytest.raises(ValueError, match="valor_centavos"):
         calcular_indicadores(df)
 
+
+def test_calcular_indicadores_rejeita_soma_centavos_acima_do_limite():
+    df = pd.DataFrame(
+        {
+            "tipo": ["Receita", "Receita"],
+            "valor_centavos": [9223372036854775807, 1],
+        }
+    )
+
+    with pytest.raises(ValueError, match="soma dos valores monetários"):
+        calcular_indicadores(df)
+
+
+def test_calcular_indicadores_rejeita_soma_de_valores_acima_do_limite():
+    df = pd.DataFrame(
+        {
+            "tipo": ["Receita", "Receita"],
+            "valor": ["92233720368547758.07", "0.01"],
+        }
+    )
+
+    with pytest.raises(ValueError, match="soma dos valores monetários"):
+        calcular_indicadores(df)
+
 def test_carregar_dados_cria_valor_em_centavos(tmp_path):
     arquivo = criar_csv(
         tmp_path,
