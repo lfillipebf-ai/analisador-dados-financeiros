@@ -53,7 +53,14 @@ def _converter_para_centavos(valor: object, linha: int) -> int:
             f"O valor monetário na linha {linha} excede o limite permitido."
         )
 
-    if decimal != decimal.quantize(CENTAVO):
+    try:
+        valor_com_duas_casas = decimal.quantize(CENTAVO)
+    except InvalidOperation:
+        raise ValueError(
+            f"O valor monetário na linha {linha} possui mais de duas casas decimais."
+        ) from None
+
+    if decimal != valor_com_duas_casas:
         raise ValueError(
             f"O valor monetário na linha {linha} possui mais de duas casas decimais."
         )
