@@ -86,6 +86,10 @@ def _obter_centavos(df: pd.DataFrame) -> pd.Series:
                 )
             valores.append(int(decimal))
 
+        if sum(valores) > int(MAX_CENTAVOS):
+            raise ValueError(
+                "A soma dos valores monetários excede o limite de inteiros de 64 bits."
+            )
         return pd.Series(valores, index=df.index, dtype="int64")
 
     if "valor" not in df.columns:
@@ -95,6 +99,10 @@ def _obter_centavos(df: pd.DataFrame) -> pd.Series:
         _converter_para_centavos(valor, indice + 1)
         for indice, valor in enumerate(df["valor"])
     ]
+    if sum(valores) > int(MAX_CENTAVOS):
+        raise ValueError(
+            "A soma dos valores monetários excede o limite de inteiros de 64 bits."
+        )
     return pd.Series(valores, index=df.index, dtype="int64")
 
 
