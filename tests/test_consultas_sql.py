@@ -1,4 +1,5 @@
 import sqlite3
+from decimal import Decimal
 from pathlib import Path
 
 import pandas as pd
@@ -11,8 +12,10 @@ SQL_FILE = BASE_DIR / "sql" / "consultas.sql"
 
 
 def test_consultas_sql_executam_e_retornam_resultados_esperados():
-    dados = pd.read_csv(DATA_FILE)
-    dados["valor_centavos"] = (dados["valor"] * 100).round().astype("int64")
+    dados = pd.read_csv(DATA_FILE, dtype={"valor": "string"})
+    dados["valor_centavos"] = dados["valor"].map(
+        lambda valor: int(Decimal(valor) * 100)
+    ).astype("int64")
     script = SQL_FILE.read_text(encoding="utf-8")
 
     with sqlite3.connect(":memory:") as conexao:
