@@ -97,7 +97,11 @@ GROUP BY forma_pagamento
 ORDER BY SUM(valor_centavos) DESC;
 
 -- 10. Variação das despesas em relação ao mês anterior
-WITH despesas_mensais AS (
+WITH meses AS (
+    SELECT DISTINCT strftime('%Y-%m', data) AS mes
+    FROM transacoes
+),
+despesas_mensais AS (
     SELECT
         strftime('%Y-%m', data) AS mes,
         SUM(valor_centavos) AS total_despesas_centavos
@@ -105,12 +109,19 @@ WITH despesas_mensais AS (
     WHERE tipo = 'Despesa'
     GROUP BY strftime('%Y-%m', data)
 ),
+serie_mensal AS (
+    SELECT
+        meses.mes,
+        COALESCE(despesas_mensais.total_despesas_centavos, 0) AS total_despesas_centavos
+    FROM meses
+    LEFT JOIN despesas_mensais ON despesas_mensais.mes = meses.mes
+),
 comparativo AS (
     SELECT
         mes,
         total_despesas_centavos,
         LAG(total_despesas_centavos) OVER (ORDER BY mes) AS despesas_mes_anterior_centavos
-    FROM despesas_mensais
+    FROM serie_mensal
 )
 SELECT
     mes,
