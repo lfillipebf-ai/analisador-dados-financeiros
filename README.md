@@ -2,7 +2,6 @@
 
 ![CI](https://github.com/lfillipebf-ai/analisador-dados-financeiros/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.11--3.13-blue)
-![License](https://img.shields.io/badge/License-Educational-lightgrey)
 
 Projeto de portfólio em **Python** que transforma transações financeiras fictícias em indicadores, relatórios CSV, consultas SQL e visualizações.
 
