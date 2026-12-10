@@ -1,5 +1,9 @@
 # Analisador de Dados Financeiros
 
+![CI](https://github.com/lfillipebf-ai/analisador-dados-financeiros/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3.11--3.13-blue)
+![License](https://img.shields.io/badge/License-Educational-lightgrey)
+
 Projeto de portfólio em **Python** que transforma transações financeiras fictícias em indicadores, relatórios CSV, consultas SQL e visualizações.
 
 O objetivo é demonstrar um fluxo completo de análise de dados: entrada, validação, transformação, cálculo, persistência, consulta e apresentação dos resultados.
@@ -27,7 +31,7 @@ O objetivo é demonstrar um fluxo completo de análise de dados: entrada, valida
 
 | Tecnologia | Utilização |
 |---|---|
-| Python 3.11+ | Linguagem principal e execução do pipeline |
+| Python 3.11–3.13 | Linguagem principal e versões verificadas na integração contínua |
 | Pandas | Leitura, validação e transformação dos dados |
 | NumPy | Operações numéricas e tipos inteiros |
 | SQLite | Persistência local das transações |
@@ -217,7 +221,7 @@ Durante o processamento, o programa cria as colunas derivadas `mes` e `valor_cen
 
 O GitHub Actions executa automaticamente:
 
-1. Instalação das dependências em Python 3.11.
+1. Instalação das dependências nas versões Python 3.11, 3.12 e 3.13.
 2. Compilação dos módulos e testes.
 3. Execução da suíte de testes.
 4. Execução de todas as células do notebook para verificar seu funcionamento.
