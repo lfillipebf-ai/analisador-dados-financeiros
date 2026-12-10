@@ -270,6 +270,17 @@ def test_carregar_dados_rejeita_arquivo_sem_coluna_id(tmp_path):
 
 
 
+def test_carregar_dados_rejeita_precisao_decimal_extrema(tmp_path):
+    arquivo = criar_csv(
+        tmp_path,
+        "id,data,categoria,tipo,descricao,valor,forma_pagamento\n"
+        "1,2026-01-03,Alimentação,Despesa,Compra,0.0000000000000000000000000000000000000001,Pix\n",
+    )
+
+    with pytest.raises(ValueError, match="mais de duas casas decimais"):
+        carregar_dados(arquivo)
+
+
 def test_calcular_indicadores_preserva_centavos_exatos():
     df = pd.DataFrame(
         {
