@@ -1,172 +1,47 @@
 # Analisador de Dados Financeiros
 
 ![CI](https://github.com/lfillipebf-ai/analisador-dados-financeiros/actions/workflows/ci.yml/badge.svg)
-![Python](https://img.shields.io/badge/Python-3.11--3.13-blue)
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-an%C3%A1lise%20de%20dados-150458?logo=pandas&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-banco%20local-003B57?logo=sqlite&logoColor=white)
 
-Projeto de portfólio em **Python** que transforma transações financeiras fictícias em indicadores, relatórios CSV, consultas SQL e visualizações.
+Pipeline de análise de dados financeiros desenvolvido em **Python**, com validação de arquivos CSV, tratamento monetário preciso, indicadores, persistência SQLite, consultas SQL, gráficos e relatórios.
 
-O objetivo é demonstrar um fluxo completo de análise de dados: entrada, validação, transformação, cálculo, persistência, consulta e apresentação dos resultados.
+O projeto demonstra um fluxo reproduzível de dados — da entrada à geração de resultados — com testes automatizados e integração contínua.
 
-> **Aviso:** todos os registros incluídos no repositório são fictícios. O projeto tem finalidade educacional e não fornece aconselhamento financeiro.
+> **Dados demonstrativos:** todas as transações versionadas neste repositório são fictícias. O projeto tem finalidade educacional e não oferece aconselhamento financeiro.
 
-## Funcionalidades
+## Visão geral
 
-- Importação de transações a partir de CSV.
-- Validação de colunas, identificadores, datas, categorias, tipos e valores.
-- Conversão de valores monetários para centavos inteiros, evitando imprecisão de ponto flutuante nos cálculos.
-- Cálculo de receitas, despesas, saldo e taxa de poupança.
-- Resumo mensal dos indicadores.
-- Análise por categoria com quantidade, valor total, média e participação percentual por tipo.
-- Indicadores complementares: ticket médio geral e de despesas, maiores movimentações e categoria de maior despesa.
-- Persistência dos dados em SQLite.
-- 13 consultas SQL com agregações, CTEs e funções de janela.
-- Geração de três gráficos com Matplotlib, incluindo rótulos de valores para facilitar a leitura.
-- Exportação dos indicadores complementares em relatório CSV próprio.
-- Exportação de relatórios em CSV.
-- Testes automatizados com Pytest.
-- Integração contínua com GitHub Actions.
+A aplicação lê um CSV, valida sua estrutura e conteúdo, calcula indicadores e gera artefatos para análise posterior. Os valores monetários são convertidos para **centavos inteiros** durante o processamento, evitando erros de representação binária de ponto flutuante nos cálculos de soma.
 
-## Tecnologias
-
-| Tecnologia | Utilização |
-|---|---|
-| Python 3.11–3.13 | Linguagem principal e versões verificadas na integração contínua |
-| Pandas | Leitura, validação e transformação dos dados |
-| NumPy | Operações numéricas e tipos inteiros |
-| SQLite | Persistência local das transações |
-| SQL | Consultas e indicadores analíticos |
-| Matplotlib | Geração dos gráficos |
-| Pytest | Testes automatizados |
-| GitHub Actions | Integração contínua |
-| Jupyter Notebook | Exploração complementar dos dados |
-
-## Estrutura do projeto
-
-```text
-analisador-dados-financeiros/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── assets/
-│   ├── despesas_por_categoria.png
-│   ├── evolucao_mensal.png
-│   └── saldo_mensal.png
-├── data/
-│   └── transacoes.csv
-├── notebooks/
-│   └── analise_financeira.ipynb
-├── sql/
-│   └── consultas.sql
-├── src/
-│   └── analise.py
-├── tests/
-│   ├── test_analise.py
-│   ├── test_consultas_sql.py
-│   └── test_notebook.py
-├── .gitignore
-├── README.md
-└── requirements.txt
-```
-
-Os arquivos produzidos durante a execução são gravados em `output/` por padrão. Essa pasta não é versionada.
-
-## Como executar
-
-### 1. Clonar o repositório
-
-```bash
-git clone https://github.com/lfillipebf-ai/analisador-dados-financeiros.git
-cd analisador-dados-financeiros
-```
-
-### 2. Criar um ambiente virtual
-
-Windows:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-Linux/macOS:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Instalar as dependências
-
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### 4. Executar a análise completa
-
-```bash
-python src/analise.py
-```
-
-O comando utiliza `data/transacoes.csv` e grava os resultados em `output/`.
-
-Também é possível informar outro arquivo CSV e outro diretório de saída:
-
-```bash
-python src/analise.py --input data/transacoes.csv --output-dir output
-```
-
-Para consultar as opções disponíveis:
-
-```bash
-python src/analise.py --help
-```
-
-### 5. Executar os testes
-
-```bash
-pytest -v
-```
-
-Os testes verificam cálculos gerais, mensais e por categoria, indicadores complementares, validações de entrada, precisão monetária, persistência SQLite, geração dos gráficos e execução das consultas SQL.
-
-## Arquivos gerados
-
-| Arquivo | Conteúdo |
-|---|---|
-| `financeiro.db` | Banco SQLite com as transações e valores em centavos |
-| `resumo.csv` | Indicadores financeiros gerais |
-| `resumo_mensal.csv` | Indicadores agrupados por mês |
-| `resumo_categorias.csv` | Quantidade, total, média e participação por categoria e tipo |
-| `indicadores_detalhados.csv` | Indicadores complementares, como tickets médios e maiores movimentações |
-| `despesas_por_categoria.png` | Distribuição das despesas por categoria |
-| `evolucao_mensal.png` | Comparação entre receitas e despesas mensais |
-| `saldo_mensal.png` | Evolução do saldo mensal |
-
-## Resultados do conjunto de dados de exemplo
-
-O CSV incluído possui 30 transações fictícias distribuídas entre janeiro e março de 2026. A execução reproduz os seguintes indicadores:
-
-| Indicador | Resultado |
+| Indicador do conjunto de exemplo | Resultado |
 |---|---:|
+| Transações | 30 |
+| Período | Janeiro a março de 2026 |
 | Receitas | R$ 14.900,00 |
 | Despesas | R$ 6.583,70 |
 | Saldo | R$ 8.316,30 |
 | Taxa de poupança | 55,81% |
 
-Resumo mensal:
+Esses números são reproduzíveis com o arquivo `data/transacoes.csv`.
 
-| Mês | Receitas | Despesas | Saldo |
-|---|---:|---:|---:|
-| 2026-01 | R$ 4.850,00 | R$ 2.130,10 | R$ 2.719,90 |
-| 2026-02 | R$ 5.100,00 | R$ 2.185,30 | R$ 2.914,70 |
-| 2026-03 | R$ 4.950,00 | R$ 2.268,30 | R$ 2.681,70 |
+## Funcionalidades
 
-Os resultados são reproduzíveis a partir de `data/transacoes.csv`.
+- Importação de transações por CSV.
+- Validação de colunas obrigatórias, IDs únicos, datas ISO, campos textuais, tipos e valores monetários.
+- Rejeição de valores negativos, não finitos, com mais de duas casas decimais ou fora do limite suportado.
+- Cálculo de receitas, despesas, saldo e taxa de poupança.
+- Resumos mensais e por categoria, com quantidades, médias e participações percentuais.
+- Indicadores complementares: ticket médio, maiores movimentações e categoria de maior despesa.
+- Persistência local em SQLite, mantendo o valor exato em centavos.
+- 13 consultas SQL com agregações, CTEs e funções de janela.
+- Três gráficos gerados com Matplotlib.
+- Exportação de relatórios CSV.
+- Notebook Jupyter que reutiliza as funções do pipeline principal.
+- Testes automatizados e CI nas versões Python 3.11, 3.12 e 3.13.
 
-## Visualizações
-
-Os gráficos abaixo são exemplos gerados pelo pipeline:
+## Demonstração dos resultados
 
 ### Despesas por categoria
 
@@ -180,9 +55,118 @@ Os gráficos abaixo são exemplos gerados pelo pipeline:
 
 ![Evolução do saldo mensal](assets/saldo_mensal.png)
 
+## Tecnologias
+
+| Tecnologia | Responsabilidade |
+|---|---|
+| Python 3.11+ | Linguagem e execução do pipeline |
+| Pandas | Leitura, validação, transformação e agregação |
+| NumPy | Tipos numéricos e limites de inteiros |
+| Decimal | Conversão monetária sem arredondamento implícito |
+| SQLite | Persistência local e execução das consultas |
+| SQL | Consultas analíticas |
+| Matplotlib | Visualizações |
+| Pytest | Testes automatizados |
+| Ruff | Análise estática e padronização |
+| Jupyter | Exploração complementar |
+| GitHub Actions | Integração contínua |
+
+## Arquitetura
+
+O fluxo principal está documentado em [docs/architecture.md](docs/architecture.md).
+
+```mermaid
+flowchart TD
+    A["CSV de transações"] --> B["Leitura e validação"]
+    B --> C["Normalização monetária em centavos"]
+    C --> D["Indicadores e agregações"]
+    D --> E["Banco SQLite"]
+    D --> F["Relatórios CSV"]
+    D --> G["Gráficos PNG"]
+    E --> H["Consultas SQL"]
+    I["Pytest + Ruff + Notebook"] --> J["GitHub Actions"]
+    B --> I
+    D --> I
+```
+
+## Como executar
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/lfillipebf-ai/analisador-dados-financeiros.git
+cd analisador-dados-financeiros
+```
+
+### 2. Criar e ativar o ambiente virtual
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Linux/macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Instalar dependências
+
+Para executar a aplicação:
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Para executar também as ferramentas de desenvolvimento:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+### 4. Executar a análise
+
+```bash
+python src/analise.py
+```
+
+É possível informar um CSV e uma pasta de saída diferentes:
+
+```bash
+python src/analise.py --input data/transacoes.csv --output-dir output
+```
+
+Para consultar os argumentos:
+
+```bash
+python src/analise.py --help
+```
+
+## Arquivos gerados
+
+A execução cria a pasta de saída (por padrão, `output/`) com:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `financeiro.db` | Tabela SQLite `transacoes`, incluindo `valor_centavos` |
+| `resumo.csv` | Indicadores financeiros gerais |
+| `resumo_mensal.csv` | Indicadores agrupados por mês |
+| `resumo_categorias.csv` | Totais, médias e participações por tipo e categoria |
+| `indicadores_detalhados.csv` | Tickets médios, maiores valores e contagens |
+| `despesas_por_categoria.png` | Distribuição de despesas por categoria |
+| `evolucao_mensal.png` | Comparação de receitas e despesas |
+| `saldo_mensal.png` | Evolução do saldo mensal |
+
+A pasta de saída não é versionada.
+
 ## Consultas SQL
 
-O arquivo `sql/consultas.sql` contém 13 consultas para SQLite:
+O arquivo [sql/consultas.sql](sql/consultas.sql) contém 13 consultas para SQLite:
 
 1. Total de receitas.
 2. Total de despesas.
@@ -195,41 +179,74 @@ O arquivo `sql/consultas.sql` contém 13 consultas para SQLite:
 9. Despesas por forma de pagamento.
 10. Variação das despesas em relação ao mês anterior.
 11. Quantidade de transações e valor médio por categoria.
-12. Histórico completo de transações.
-13. Análise por tipo e categoria, com quantidade, valor médio e participação percentual.
+12. Histórico completo.
+13. Análise por tipo e categoria.
 
-As consultas usam `GROUP BY`, agregações, CTEs (`WITH`), `NULLIF`, `LAG` e funções de janela. Elas devem ser executadas no banco `output/financeiro.db`, criado pelo pipeline, pois ele contém a coluna `valor_centavos`.
+As consultas usam `GROUP BY`, agregações, CTEs, `NULLIF`, `LAG` e funções de janela. Execute-as no banco gerado pelo pipeline, pois ele contém a coluna `valor_centavos`.
 
-## Estrutura dos dados de entrada
+## Testes e qualidade
 
-O arquivo `data/transacoes.csv` contém:
+Instale as dependências de desenvolvimento e execute:
 
-| Coluna | Descrição |
-|---|---|
-| `id` | Identificador inteiro e único |
-| `data` | Data no formato `AAAA-MM-DD` |
-| `categoria` | Categoria da movimentação |
-| `tipo` | `Receita` ou `Despesa` |
-| `descricao` | Descrição da transação |
-| `valor` | Valor não negativo, com até duas casas decimais |
-| `forma_pagamento` | Meio utilizado na movimentação |
+```bash
+pytest -v --cov=src.analise --cov-report=term-missing
+ruff check .
+ruff format --check .
+```
 
-Durante o processamento, o programa cria as colunas derivadas `mes` e `valor_centavos`. A segunda armazena o valor monetário como inteiro para preservar a precisão dos cálculos e das consultas SQL.
+A suíte verifica cálculos, precisão monetária, validação de entradas, persistência SQLite, consultas SQL, notebook e execução completa pela linha de comando.
 
-## Integração contínua
+A integração contínua executa, em Python 3.11, 3.12 e 3.13:
 
-O GitHub Actions executa automaticamente:
+1. Instalação das dependências de desenvolvimento.
+2. Verificação estática e de formatação com Ruff.
+3. Compilação dos módulos.
+4. Testes com relatório de cobertura.
+5. Execução do notebook.
+6. Execução integral do pipeline em diretório limpo.
+7. Publicação dos relatórios como artefato da execução.
 
-1. Instalação das dependências nas versões Python 3.11, 3.12 e 3.13.
-2. Compilação dos módulos e testes.
-3. Execução da suíte de testes.
-4. Execução de todas as células do notebook para verificar seu funcionamento.
-5. Execução completa da análise em um diretório limpo.
-6. Publicação dos relatórios gerados como artefato da execução.
+## Estrutura do projeto
+
+```text
+analisador-dados-financeiros/
+├── .github/
+│   ├── dependabot.yml
+│   └── workflows/
+│       └── ci.yml
+├── assets/
+├── data/
+│   └── transacoes.csv
+├── docs/
+│   └── architecture.md
+├── notebooks/
+│   └── analise_financeira.ipynb
+├── sql/
+│   └── consultas.sql
+├── src/
+│   └── analise.py
+├── tests/
+│   ├── test_analise.py
+│   ├── test_consultas_sql.py
+│   ├── test_notebook.py
+│   └── test_pipeline.py
+├── .gitignore
+├── pyproject.toml
+├── README.md
+├── requirements-dev.txt
+└── requirements.txt
+```
+
+## Escopo e limitações
+
+- O banco SQLite é local e destinado a demonstração; não há serviço multiusuário ou sincronização entre máquinas.
+- O CSV de exemplo é fictício e pequeno; não representa um sistema contábil ou bancário.
+- Os indicadores descrevem os registros fornecidos e não fazem projeções ou recomendações financeiras.
+- A aplicação não substitui controles de acesso, auditoria ou infraestrutura de produção.
 
 ## Autor
 
 **Luis Fillipe Backer Faria**
 
-- GitHub: [lfillipebf-ai](https://github.com/lfillipebf-ai)
-- Repositório: [analisador-dados-financeiros](https://github.com/lfillipebf-ai/analisador-dados-financeiros)
+- [GitHub](https://github.com/lfillipebf-ai)
+- [LinkedIn](https://www.linkedin.com/in/luis-fillipe-backer-faria)
