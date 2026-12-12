@@ -484,3 +484,32 @@ def test_salvar_indicadores_detalhados_cria_csv(tmp_path):
     assert resultado.loc["quantidade_transacoes", "valor"] == "30"
     assert float(resultado.loc["ticket_medio_geral", "valor"]) == pytest.approx(716.12)
     assert resultado.loc["categoria_com_maior_despesa", "valor"] == "Moradia"
+
+
+
+def test_calcular_indicadores_rejeita_tipo_de_transacao_invalido():
+    df = pd.DataFrame({"tipo": ["Transferência"], "valor": [100.00]})
+
+    with pytest.raises(ValueError, match="Tipos de transação inválidos"):
+        calcular_indicadores(df)
+
+
+def test_calcular_indicadores_rejeita_coluna_tipo_ausente():
+    df = pd.DataFrame({"valor": [100.00]})
+
+    with pytest.raises(ValueError, match="coluna 'tipo'"):
+        calcular_indicadores(df)
+
+
+def test_calcular_resumo_mensal_rejeita_coluna_mes_ausente():
+    df = pd.DataFrame({"tipo": ["Receita"], "valor": [100.00]})
+
+    with pytest.raises(ValueError, match="coluna 'mes'"):
+        calcular_resumo_mensal(df)
+
+
+def test_calcular_resumo_categorias_rejeita_coluna_categoria_ausente():
+    df = pd.DataFrame({"tipo": ["Receita"], "valor": [100.00]})
+
+    with pytest.raises(ValueError, match="coluna 'categoria'"):
+        calcular_resumo_categorias(df)
