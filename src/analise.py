@@ -188,8 +188,22 @@ def carregar_dados(data_file: Path = DATA_FILE) -> pd.DataFrame:
     return df
 
 
+def _validar_tipos(df: pd.DataFrame) -> None:
+    """Garante que as transações usem exclusivamente os tipos permitidos."""
+    if "tipo" not in df.columns:
+        raise ValueError("O DataFrame precisa conter a coluna 'tipo'.")
+    if df["tipo"].isna().any():
+        raise ValueError("A coluna 'tipo' não pode conter valores ausentes.")
+
+    tipos = {str(valor) for valor in df["tipo"].unique()}
+    invalidos = sorted(tipos - TIPOS_VALIDOS)
+    if invalidos:
+        raise ValueError(f"Tipos de transação inválidos: {invalidos}")
+
+
 def calcular_indicadores(df: pd.DataFrame) -> tuple[float, float, float, float]:
     """Calcula receitas, despesas, saldo e taxa de poupança."""
+    _validar_tipos(df)
     centavos = _obter_centavos(df)
     receitas_centavos = int(centavos[df["tipo"] == "Receita"].sum())
     despesas_centavos = int(centavos[df["tipo"] == "Despesa"].sum())
@@ -209,6 +223,9 @@ def calcular_indicadores(df: pd.DataFrame) -> tuple[float, float, float, float]:
 
 def calcular_resumo_mensal(df: pd.DataFrame) -> pd.DataFrame:
     """Calcula receitas, despesas, saldo e taxa de poupança por mês."""
+    _validar_tipos(df)
+    if "mes" not in df.columns:
+        raise ValueError("O DataFrame precisa conter a coluna 'mes'.")
     dados = df[["mes", "tipo"]].copy()
     dados["valor_centavos"] = _obter_centavos(df)
     mensal = (
@@ -243,6 +260,9 @@ def calcular_resumo_mensal(df: pd.DataFrame) -> pd.DataFrame:
 
 def calcular_resumo_categorias(df: pd.DataFrame) -> pd.DataFrame:
     """Resume quantidade, total, média e participação por tipo e categoria."""
+    _validar_tipos(df)
+    if "categoria" not in df.columns:
+        raise ValueError("O DataFrame precisa conter a coluna 'categoria'.")
     dados = df[["tipo", "categoria"]].copy()
     dados["valor_centavos"] = _obter_centavos(df)
     resumo = (
@@ -533,7 +553,10 @@ def main(argv: list[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
 
-    resultado = executar_analise(args.input, args.output_dir)
+    try:
+        resultado = executar_analise(args.input, args.output_dir)
+    except (FileNotFoundError, ValueError) as erro:
+        parser.error(str(erro))
 
     print("=== RESUMO FINANCEIRO ===")
     print(f"Transações analisadas: {resultado['quantidade_transacoes']}")
