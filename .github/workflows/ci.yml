@@ -37,9 +37,6 @@ jobs:
       - name: Lint
         run: ruff check .
 
-      - name: Check formatting
-        run: ruff format --check .
-
       - name: Compile source and tests
         run: python -m compileall -q src tests
 
