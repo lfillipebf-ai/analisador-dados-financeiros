@@ -81,3 +81,19 @@ def test_cli_aceita_caminhos_personalizados(tmp_path, capsys):
     assert "Transações analisadas: 2" in saida
     assert (output_dir / "financeiro.db").is_file()
     assert (output_dir / "resumo.csv").is_file()
+
+
+def test_cli_apresenta_erro_claro_para_arquivo_invalido(tmp_path, capsys):
+    arquivo_invalido = tmp_path / "invalido.csv"
+    arquivo_invalido.write_text("id,data\n1,2026-01-01\n", encoding="utf-8")
+
+    try:
+        main(["--input", str(arquivo_invalido), "--output-dir", str(tmp_path / "saida")])
+    except SystemExit as erro:
+        assert erro.code == 2
+    else:
+        raise AssertionError("A CLI deveria encerrar com código 2 para entrada inválida.")
+
+    erro = capsys.readouterr().err
+    assert "Colunas obrigatórias ausentes" in erro
+    assert not (tmp_path / "saida").exists()
