@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   quality:
+    name: Quality checks (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -22,22 +23,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: "pip"
 
-      - name: Install dependencies
+      - name: Install development dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
 
-      - name: Compile source
+      - name: Lint
+        run: ruff check .
+
+      - name: Compile source and tests
         run: python -m compileall -q src tests
 
-      - name: Run tests
-        run: pytest -q
+      - name: Run tests with coverage
+        run: pytest -v --cov=src.analise --cov-report=term-missing --cov-report=xml
 
       - name: Execute notebook
         run: >-
@@ -48,13 +52,21 @@ jobs:
           --output-dir /tmp
           --ExecutePreprocessor.timeout=120
 
-      - name: Run analysis in a clean directory
+      - name: Run complete analysis in a clean directory
         run: python src/analise.py --output-dir ./artifacts/analysis
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-python-${{ matrix.python-version }}
+          path: coverage.xml
+          if-no-files-found: ignore
 
       - name: Upload generated reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: financial-analysis-reports
+          name: financial-analysis-python-${{ matrix.python-version }}
           path: artifacts/analysis/
           if-no-files-found: warn
