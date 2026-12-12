@@ -191,7 +191,6 @@ Instale as dependências de desenvolvimento e execute:
 ```bash
 pytest -v --cov=src.analise --cov-report=term-missing
 ruff check .
-ruff format --check .
 ```
 
 A suíte verifica cálculos, precisão monetária, validação de entradas, persistência SQLite, consultas SQL, notebook e execução completa pela linha de comando.
@@ -199,7 +198,7 @@ A suíte verifica cálculos, precisão monetária, validação de entradas, pers
 A integração contínua executa, em Python 3.11, 3.12 e 3.13:
 
 1. Instalação das dependências de desenvolvimento.
-2. Verificação estática e de formatação com Ruff.
+2. Verificação estática com Ruff.
 3. Compilação dos módulos.
 4. Testes com relatório de cobertura.
 5. Execução do notebook.
