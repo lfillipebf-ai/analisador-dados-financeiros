@@ -21,6 +21,7 @@ def test_execucao_completa_pela_cli_gera_todos_os_artefatos(tmp_path, capsys):
     assert "Despesas: R$ 6,583.70" in saida
     assert "Saldo: R$ 8,316.30" in saida
     assert "Taxa de poupança: 55.81%" in saida
+    assert "Consultas SQL executadas: 13" in saida
 
     arquivos = {
         "financeiro.db",
@@ -50,6 +51,12 @@ def test_execucao_completa_pela_cli_gera_todos_os_artefatos(tmp_path, capsys):
         quantidade, total_centavos = conexao.execute(
             "SELECT COUNT(*), SUM(valor_centavos) FROM transacoes"
         ).fetchone()
+        chave_primaria = conexao.execute(
+            "PRAGMA table_info(transacoes)"
+        ).fetchall()
+        indices = conexao.execute(
+            "PRAGMA index_list(transacoes)"
+        ).fetchall()
         receitas_centavos, despesas_centavos = conexao.execute(
             """
             SELECT
@@ -61,6 +68,12 @@ def test_execucao_completa_pela_cli_gera_todos_os_artefatos(tmp_path, capsys):
 
     assert quantidade == 30
     assert total_centavos == 2148370
+    assert next(coluna for coluna in chave_primaria if coluna[1] == "id")[5] == 1
+    assert {indice[1] for indice in indices} >= {
+        "idx_transacoes_data",
+        "idx_transacoes_tipo_categoria",
+        "idx_transacoes_forma_pagamento",
+    }
     assert receitas_centavos == 1490000
     assert despesas_centavos == 658370
 
