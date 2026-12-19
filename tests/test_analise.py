@@ -4,15 +4,15 @@ import pandas as pd
 import pytest
 
 from src.analise import (
-    carregar_dados,
     calcular_indicadores,
-    calcular_resumo_mensal,
-    gerar_graficos,
-    salvar_sqlite,
-    calcular_resumo_categorias,
     calcular_indicadores_detalhados,
-    salvar_resumo_categorias,
+    calcular_resumo_categorias,
+    calcular_resumo_mensal,
+    carregar_dados,
+    gerar_graficos,
     salvar_indicadores_detalhados,
+    salvar_resumo_categorias,
+    salvar_sqlite,
 )
 
 
