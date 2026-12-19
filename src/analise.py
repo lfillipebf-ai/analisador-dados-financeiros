@@ -329,9 +329,10 @@ def salvar_sqlite(df: pd.DataFrame, db_file: Path = DB_FILE) -> None:
         dados["data"] = dados["data"].dt.strftime("%Y-%m-%d")
 
     with sqlite3.connect(db_file) as conn:
+        conn.execute("DROP TABLE IF EXISTS transacoes")
         conn.execute(
             """
-            CREATE TABLE IF NOT EXISTS transacoes (
+            CREATE TABLE transacoes (
                 id INTEGER PRIMARY KEY,
                 data TEXT NOT NULL,
                 categoria TEXT NOT NULL,
