@@ -2,8 +2,9 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import pandas as pd
 from matplotlib.ticker import FuncFormatter
+
+import pandas as pd
 
 from src.config import OUTPUT_DIR
 from src.indicadores import calcular_resumo_mensal
