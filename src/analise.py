@@ -374,7 +374,7 @@ def executar_consultas_sql(
 
     with sqlite3.connect(db_file) as conn:
         for linha in script.splitlines():
-            consulta_atual += linha + "\\n"
+            consulta_atual += linha + "\n"
             if sqlite3.complete_statement(consulta_atual):
                 if consulta_atual.strip():
                     cursor = conn.execute(consulta_atual)
