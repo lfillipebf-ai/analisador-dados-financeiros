@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-O projeto é um pipeline local e reproduzível para transformar transações fictícias em indicadores, relatórios, gráficos e consultas SQL. O ponto de entrada é `src/analise.py`; o notebook é complementar e reutiliza as funções do pipeline.
+O projeto é um pipeline local e reproduzível para transformar transações fictícias em indicadores, relatórios, gráficos e consultas SQL. O ponto de entrada é `src/analise.py`, que orquestra módulos separados em `src/`: `validacao.py`, `indicadores.py`, `persistencia.py`, `relatorios.py`, `visualizacao.py` e `config.py`. O notebook é complementar e reutiliza as funções do pipeline.
 
 ## Fluxo
 
@@ -38,7 +38,7 @@ flowchart TD
 
 Valores financeiros não são somados como `float`. A entrada é interpretada com `Decimal`, convertida para centavos inteiros e validada contra o limite de 64 bits. Isso evita erros clássicos de representação binária, como a soma imprecisa de 0,10 e 0,20.
 
-`valor_centavos` é a representação monetária canônica nos cálculos e na persistência. A coluna `valor` em reais é mantida como campo de apresentação/compatibilidade com relatórios; conversões para ponto flutuante não são usadas para somas financeiras.
+`valor_centavos` é a representação monetária canônica nos cálculos de totais e na persistência. A coluna `valor` em reais é mantida como campo de apresentação/compatibilidade com relatórios e gráficos; portanto, existem conversões para ponto flutuante nas saídas, mas elas não são usadas para somas financeiras.
 
 ### SQLite
 
@@ -46,7 +46,7 @@ SQLite foi escolhido por ser simples de reproduzir localmente, sem servidor exte
 
 ### Separação de responsabilidades
 
-O módulo principal mantém funções distintas para carregar, validar, calcular, persistir, visualizar e exportar. Essa separação permite testar cada etapa e também executar o fluxo completo pela função `executar_analise` ou pela interface de linha de comando.
+Cada módulo mantém uma responsabilidade específica: validação e normalização, cálculos, persistência e consultas SQL, exportação, gráficos e orquestração. Essa separação permite testar cada etapa e executar o fluxo completo pela função `executar_analise` ou pela CLI (`python -m src.analise`).
 
 ## Contrato do CSV
 
