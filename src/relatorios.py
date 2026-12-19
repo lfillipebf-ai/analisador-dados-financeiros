@@ -5,6 +5,7 @@ import pandas as pd
 
 from src.config import OUTPUT_DIR
 
+
 def salvar_resumo(
     receitas: float,
     despesas: float,

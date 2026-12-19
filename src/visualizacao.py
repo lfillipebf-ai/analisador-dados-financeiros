@@ -2,13 +2,13 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
-
 import pandas as pd
+from matplotlib.ticker import FuncFormatter
 
 from src.config import OUTPUT_DIR
 from src.indicadores import calcular_resumo_mensal
 from src.validacao import _obter_centavos
+
 
 def formatar_reais(valor: float, _posicao: int) -> str:
     """Formata valores monetários para os eixos dos gráficos."""

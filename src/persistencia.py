@@ -7,6 +7,7 @@ import pandas as pd
 from src.config import BASE_DIR, DB_FILE
 from src.validacao import _obter_centavos
 
+
 def salvar_sqlite(df: pd.DataFrame, db_file: Path = DB_FILE) -> None:
     """Persiste as transações no SQLite, incluindo o valor exato em centavos."""
     db_file = Path(db_file)

@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 NOTEBOOK_FILE = BASE_DIR / "notebooks" / "analise_financeira.ipynb"
 

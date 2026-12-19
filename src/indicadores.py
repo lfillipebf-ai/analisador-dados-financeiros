@@ -3,6 +3,7 @@ import pandas as pd
 
 from src.validacao import _obter_centavos, _validar_tipos
 
+
 def calcular_indicadores(df: pd.DataFrame) -> tuple[float, float, float, float]:
     """Calcula receitas, despesas, saldo e taxa de poupança."""
     _validar_tipos(df)

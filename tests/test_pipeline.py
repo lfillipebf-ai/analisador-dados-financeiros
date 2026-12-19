@@ -5,7 +5,6 @@ import pandas as pd
 
 from src.analise import main
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = BASE_DIR / "data" / "transacoes.csv"
 

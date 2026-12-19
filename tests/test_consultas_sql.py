@@ -5,7 +5,6 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = BASE_DIR / "data" / "transacoes.csv"
 SQL_FILE = BASE_DIR / "sql" / "consultas.sql"

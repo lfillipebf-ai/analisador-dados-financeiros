@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.config import COLUNAS_OBRIGATORIAS, MAX_CENTAVOS, TIPOS_VALIDOS
+from src.config import COLUNAS_OBRIGATORIAS, DATA_FILE, MAX_CENTAVOS, TIPOS_VALIDOS
 
 CENTAVO = Decimal("0.01")
 
