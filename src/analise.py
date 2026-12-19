@@ -2,7 +2,15 @@
 import argparse
 from pathlib import Path
 
-from src.config import (\n    BASE_DIR,\n    COLUNAS_OBRIGATORIAS,\n    DATA_FILE,\n    DB_FILE,\n    MAX_CENTAVOS,\n    OUTPUT_DIR,\n    TIPOS_VALIDOS,\n)\nfrom src.validacao import CENTAVO
+from src.config import (
+    BASE_DIR,
+    COLUNAS_OBRIGATORIAS,
+    DATA_FILE,
+    DB_FILE,
+    MAX_CENTAVOS,
+    OUTPUT_DIR,
+    TIPOS_VALIDOS,
+)
 from src.indicadores import (
     calcular_indicadores,
     calcular_indicadores_detalhados,
@@ -16,7 +24,7 @@ from src.relatorios import (
     salvar_resumo_categorias,
     salvar_resumo_mensal,
 )
-from src.validacao import carregar_dados
+from src.validacao import CENTAVO, carregar_dados
 from src.visualizacao import gerar_graficos
 
 def executar_analise(data_file: Path = DATA_FILE, output_dir: Path = OUTPUT_DIR) -> dict:
