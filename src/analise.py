@@ -329,7 +329,62 @@ def salvar_sqlite(df: pd.DataFrame, db_file: Path = DB_FILE) -> None:
         dados["data"] = dados["data"].dt.strftime("%Y-%m-%d")
 
     with sqlite3.connect(db_file) as conn:
-        dados.to_sql("transacoes", conn, if_exists="replace", index=False)
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS transacoes (
+                id INTEGER PRIMARY KEY,
+                data TEXT NOT NULL,
+                categoria TEXT NOT NULL,
+                tipo TEXT NOT NULL CHECK (tipo IN ('Receita', 'Despesa')),
+                descricao TEXT NOT NULL,
+                valor REAL NOT NULL CHECK (valor >= 0),
+                forma_pagamento TEXT NOT NULL,
+                valor_centavos INTEGER NOT NULL CHECK (valor_centavos >= 0),
+                mes TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_transacoes_data ON transacoes(data)")
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_transacoes_tipo_categoria "
+            "ON transacoes(tipo, categoria)"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_transacoes_forma_pagamento "
+            "ON transacoes(forma_pagamento)"
+        )
+        conn.execute("DELETE FROM transacoes")
+        dados.to_sql("transacoes", conn, if_exists="append", index=False)
+
+
+def executar_consultas_sql(
+    db_file: Path,
+    sql_file: Path = BASE_DIR / "sql" / "consultas.sql",
+) -> int:
+    """Executa todas as consultas analíticas documentadas no arquivo SQL."""
+    db_file = Path(db_file)
+    sql_file = Path(sql_file)
+    if not sql_file.is_file():
+        raise FileNotFoundError(f"Arquivo de consultas SQL não encontrado: {sql_file}")
+
+    script = sql_file.read_text(encoding="utf-8")
+    consulta_atual = ""
+    quantidade = 0
+
+    with sqlite3.connect(db_file) as conn:
+        for linha in script.splitlines():
+            consulta_atual += linha + "\\n"
+            if sqlite3.complete_statement(consulta_atual):
+                if consulta_atual.strip():
+                    cursor = conn.execute(consulta_atual)
+                    if cursor.description is not None:
+                        cursor.fetchall()
+                        quantidade += 1
+                consulta_atual = ""
+
+    if consulta_atual.strip():
+        raise ValueError("O arquivo SQL contém uma consulta incompleta.")
+    return quantidade
 
 
 def formatar_reais(valor: float, _posicao: int) -> str:
@@ -515,7 +570,9 @@ def executar_analise(data_file: Path = DATA_FILE, output_dir: Path = OUTPUT_DIR)
     resumo_categorias = calcular_resumo_categorias(df)
     indicadores_detalhados = calcular_indicadores_detalhados(df)
 
-    salvar_sqlite(df, output_dir / "financeiro.db")
+    banco = output_dir / "financeiro.db"
+    salvar_sqlite(df, banco)
+    consultas_executadas = executar_consultas_sql(banco)
     gerar_graficos(df, output_dir)
     salvar_resumo(receitas, despesas, saldo, taxa, output_dir)
     salvar_resumo_mensal(resumo_mensal, output_dir)
@@ -529,6 +586,7 @@ def executar_analise(data_file: Path = DATA_FILE, output_dir: Path = OUTPUT_DIR)
         "saldo": saldo,
         "taxa_poupanca": taxa,
         "meses_analisados": len(resumo_mensal),
+        "consultas_sql_executadas": consultas_executadas,
         "indicadores_detalhados": indicadores_detalhados,
         "diretorio_saida": output_dir,
     }
@@ -565,6 +623,7 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Saldo: R$ {resultado['saldo']:,.2f}")
     print(f"Taxa de poupança: {resultado['taxa_poupanca']:.2f}%")
     print(f"Meses analisados: {resultado['meses_analisados']}")
+    print(f"Consultas SQL executadas: {resultado['consultas_sql_executadas']}")
     print("Indicadores complementares:")
     for nome, valor in resultado["indicadores_detalhados"].items():
         print(f"  {nome.replace('_', ' ').capitalize()}: {valor}")
