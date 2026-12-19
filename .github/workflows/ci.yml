@@ -53,7 +53,7 @@ jobs:
           --ExecutePreprocessor.timeout=120
 
       - name: Run complete analysis in a clean directory
-        run: python src/analise.py --output-dir ./artifacts/analysis
+        run: python -m src.analise --output-dir ./artifacts/analysis
 
       - name: Upload coverage report
         if: always()
