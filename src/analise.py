@@ -27,6 +27,31 @@ from src.relatorios import (
 from src.validacao import CENTAVO, carregar_dados
 from src.visualizacao import gerar_graficos
 
+__all__ = [
+    "BASE_DIR",
+    "CENTAVO",
+    "COLUNAS_OBRIGATORIAS",
+    "DATA_FILE",
+    "DB_FILE",
+    "MAX_CENTAVOS",
+    "OUTPUT_DIR",
+    "TIPOS_VALIDOS",
+    "calcular_indicadores",
+    "calcular_indicadores_detalhados",
+    "calcular_resumo_categorias",
+    "calcular_resumo_mensal",
+    "carregar_dados",
+    "executar_analise",
+    "executar_consultas_sql",
+    "gerar_graficos",
+    "main",
+    "salvar_indicadores_detalhados",
+    "salvar_resumo",
+    "salvar_resumo_categorias",
+    "salvar_resumo_mensal",
+    "salvar_sqlite",
+]
+
 def executar_analise(data_file: Path = DATA_FILE, output_dir: Path = OUTPUT_DIR) -> dict:
     """Executa o fluxo completo e retorna os principais resultados."""
     output_dir = Path(output_dir)
