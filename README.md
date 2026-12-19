@@ -34,8 +34,8 @@ Esses números são reproduzíveis com o arquivo `data/transacoes.csv`.
 - Cálculo de receitas, despesas, saldo e taxa de poupança.
 - Resumos mensais e por categoria, com quantidades, médias e participações percentuais.
 - Indicadores complementares: ticket médio, maiores movimentações e categoria de maior despesa.
-- Persistência local em SQLite, mantendo o valor exato em centavos.
-- 13 consultas SQL com agregações, CTEs e funções de janela.
+- Persistência local em SQLite, com chave primária, restrições, índices e valor exato em centavos.
+- Execução integrada de 13 consultas SQL com agregações, CTEs e funções de janela.
 - Três gráficos gerados com Matplotlib.
 - Exportação de relatórios CSV.
 - Notebook Jupyter que reutiliza as funções do pipeline principal.
@@ -193,7 +193,7 @@ pytest -v --cov=src.analise --cov-report=term-missing
 ruff check .
 ```
 
-A suíte verifica cálculos, precisão monetária, validação de entradas, persistência SQLite, consultas SQL, notebook e execução completa pela linha de comando.
+A suíte verifica cálculos, precisão monetária, validação de entradas, persistência SQLite (incluindo chave primária e índices), consultas SQL, notebook e execução completa pela linha de comando. O pipeline também executa as 13 consultas antes de finalizar a geração dos artefatos.
 
 A integração contínua executa, em Python 3.11, 3.12 e 3.13:
 
@@ -203,7 +203,7 @@ A integração contínua executa, em Python 3.11, 3.12 e 3.13:
 4. Testes com relatório de cobertura.
 5. Execução do notebook.
 6. Execução integral do pipeline em diretório limpo.
-7. Publicação dos relatórios como artefato da execução.
+7. Execução das 13 consultas analíticas sobre o banco gerado.\n8. Publicação dos relatórios como artefato da execução.
 
 ## Estrutura do projeto
 
