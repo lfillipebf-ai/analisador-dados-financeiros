@@ -73,7 +73,7 @@ Esses números são reproduzíveis com o arquivo `data/transacoes.csv`.
 
 ## Arquitetura
 
-O fluxo principal está documentado em [docs/architecture.md](docs/architecture.md).
+O fluxo principal está documentado em [docs/architecture.md](docs/architecture.md). O código está dividido por responsabilidade: configuração, validação, indicadores, persistência, relatórios, visualização e orquestração da CLI.
 
 ```mermaid
 flowchart TD
@@ -132,19 +132,19 @@ pip install -r requirements-dev.txt
 ### 4. Executar a análise
 
 ```bash
-python src/analise.py
+python -m src.analise
 ```
 
 É possível informar um CSV e uma pasta de saída diferentes:
 
 ```bash
-python src/analise.py --input data/transacoes.csv --output-dir output
+python -m src.analise --input data/transacoes.csv --output-dir output
 ```
 
 Para consultar os argumentos:
 
 ```bash
-python src/analise.py --help
+python -m src.analise --help
 ```
 
 ## Arquivos gerados
