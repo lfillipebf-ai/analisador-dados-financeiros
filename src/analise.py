@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from src.config import DATA_FILE, OUTPUT_DIR
+from src.config import (\n    BASE_DIR,\n    COLUNAS_OBRIGATORIAS,\n    DATA_FILE,\n    DB_FILE,\n    MAX_CENTAVOS,\n    OUTPUT_DIR,\n    TIPOS_VALIDOS,\n)\nfrom src.validacao import CENTAVO
 from src.indicadores import (
     calcular_indicadores,
     calcular_indicadores_detalhados,
