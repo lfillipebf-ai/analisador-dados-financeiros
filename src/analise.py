@@ -5,9 +5,9 @@ validação. Isso evita erros de ponto flutuante nos cálculos financeiros.
 """
 
 import argparse
+import sqlite3
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-import sqlite3
 
 import matplotlib.pyplot as plt
 import numpy as np
