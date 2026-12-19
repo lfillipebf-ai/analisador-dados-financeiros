@@ -12,7 +12,7 @@ O projeto é um pipeline local e reproduzível para transformar transações fic
 4. **Transformação:** o pipeline calcula indicadores gerais, mensais, por categoria e indicadores complementares.
 5. **Persistência:** as transações são gravadas em SQLite, incluindo a coluna `valor_centavos`.
 6. **Saídas:** são gerados quatro CSVs, um banco SQLite e três gráficos PNG.
-7. **Consulta:** `sql/consultas.sql` reúne consultas independentes sobre a tabela persistida.
+7. **Consulta:** o pipeline executa as consultas de `sql/consultas.sql` no banco recém-gerado e valida que todas foram processadas.
 
 ## Diagrama
 
@@ -25,7 +25,7 @@ flowchart TD
     CALC --> DB["output/financeiro.db"]
     CALC --> REPORTS["Relatórios CSV"]
     CALC --> CHARTS["Gráficos PNG"]
-    DB --> SQL["sql/consultas.sql"]
+    DB --> SQL["Execução das 13 consultas SQL"]
     NOTEBOOK["Notebook Jupyter"] --> LOAD
     TESTS["Pytest"] --> PIPELINE["Pipeline validado na CI"]
     LINT["Ruff"] --> PIPELINE
@@ -38,7 +38,7 @@ flowchart TD
 
 Valores financeiros não são somados como `float`. A entrada é interpretada com `Decimal`, convertida para centavos inteiros e validada contra o limite de 64 bits. Isso evita erros clássicos de representação binária, como a soma imprecisa de 0,10 e 0,20.
 
-Os relatórios apresentam valores em reais para leitura humana; a persistência mantém também o valor inteiro em centavos para consultas exatas.
+`valor_centavos` é a representação monetária canônica nos cálculos e na persistência. A coluna `valor` em reais é mantida como campo de apresentação/compatibilidade com relatórios; conversões para ponto flutuante não são usadas para somas financeiras.
 
 ### SQLite
 
@@ -65,4 +65,4 @@ O módulo principal mantém funções distintas para carregar, validar, calcular
 - O armazenamento é local e não implementa autenticação ou autorização.
 - Não existe API ou interface web; a execução é por CLI e notebook.
 - O dataset é pequeno, fictício e voltado à demonstração.
-- O pipeline recria a tabela SQLite ao gerar a saída; o banco gerado é um artefato, não uma base operacional de longo prazo.
+- A tabela é criada com chave primária, restrições e índices. A cada execução, os registros são substituídos dentro de uma transação para manter o banco de saída reproduzível; o banco continua sendo um artefato local, não uma base operacional de longo prazo.
